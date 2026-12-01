@@ -13,7 +13,7 @@ Aplikasi web manajemen stok multi-tenant untuk UMKM.
 ## Status pengembangan
 
 - [x] Tahap 0 — Analisis dan perencanaan
-- [ ] Tahap 1 — Persiapan lingkungan
+- [x] Tahap 1 — Persiapan lingkungan
 - [ ] Tahap 2 — Backend Laravel
 
 Dokumen perencanaan: [docs/tahap-0-analisis-perencanaan.md](docs/tahap-0-analisis-perencanaan.md)
