@@ -1,0 +1,33 @@
+
+# ===== Rahasia & konfigurasi lokal (JANGAN di-commit) =====
+.env
+.env.*
+!.env.example
+
+# ===== Dependensi (bisa diunduh ulang dengan composer/npm install) =====
+node_modules/
+vendor/
+
+# ===== Hasil build =====
+dist/
+backend/public/build/
+backend/public/hot
+backend/public/storage
+
+# ===== File sementara Laravel =====
+backend/storage/*.key
+backend/storage/logs/*.log
+.phpunit.result.cache
+.phpunit.cache/
+
+# ===== Backup database (berisi data asli) =====
+*.sql
+*.sql.gz
+
+# ===== File editor & sistem operasi =====
+.vscode/*
+!.vscode/extensions.json
+.idea/
+Thumbs.db
+.DS_Store
+*.log
