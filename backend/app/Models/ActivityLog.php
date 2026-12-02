@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToBusiness;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 /**
- * Jejak audit: siapa melakukan apa. properties TIDAK boleh berisi password/token.
+ * Jejak audit aktivitas pengguna. Kolom properties tidak boleh memuat kredensial atau token.
  */
 #[Fillable([
     'user_id', 'action', 'subject_type', 'subject_id',
@@ -16,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 ])]
 class ActivityLog extends Model
 {
+    use BelongsToBusiness;
+
     const UPDATED_AT = null;
 
     protected function casts(): array
@@ -25,17 +28,12 @@ class ActivityLog extends Model
         ];
     }
 
-    public function business(): BelongsTo
-    {
-        return $this->belongsTo(Business::class);
-    }
-
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    /** Data yang dikenai aksi (bisa Product, User, PurchaseOrder, dll) */
+    /** Entitas yang dikenai aksi. */
     public function subject(): MorphTo
     {
         return $this->morphTo();

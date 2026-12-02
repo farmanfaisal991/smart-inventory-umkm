@@ -7,8 +7,7 @@ use App\Models\Product;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * Produk palsu untuk test. current_stock dibiarkan 0 (default database),
- * karena stok hanya boleh bertambah lewat pergerakan stok.
+ * current_stock dibiarkan 0; stok hanya berubah melalui stock_movements.
  *
  * @extends Factory<Product>
  */

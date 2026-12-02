@@ -7,15 +7,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 
 /**
- * Model untuk tabel penghubung business_user (keanggotaan + role).
- * Dipakai lewat ->using(BusinessUser::class) pada relasi users <-> businesses,
- * sehingga $user->businesses->first()->pivot->role langsung berupa enum BusinessRole.
+ * Pivot keanggotaan users <-> businesses beserta role dan status aktif.
  */
 class BusinessUser extends Pivot
 {
     protected $table = 'business_user';
 
-    /** Tabel ini punya kolom id auto increment sendiri */
+    /** Pivot memiliki primary key auto-increment sendiri. */
     public $incrementing = true;
 
     protected function casts(): array

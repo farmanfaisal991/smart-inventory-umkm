@@ -3,4 +3,14 @@ url: "{{base_url}}/health"
 method: GET
 headers:
   Accept: application/json
+scripts:
+  - type: beforeRequest
+    code: "pm.request.headers.upsert({\r
+
+      \    key: 'Accept',\r
+
+      \    value: 'application/json',\r
+
+      });"
+    language: text/javascript
 order: 1000

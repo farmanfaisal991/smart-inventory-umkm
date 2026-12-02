@@ -24,7 +24,7 @@ return new class extends Migration
             $table->decimal('purchase_price', 15, 2)->default(0); // harga beli acuan
             $table->decimal('selling_price', 15, 2)->nullable();  // opsional
 
-            // HANYA boleh diubah oleh StockService bersama pencatatan stock_movements
+            // Diubah hanya melalui StockService bersamaan dengan pencatatan stock_movements.
             $table->decimal('current_stock', 12, 2)->default(0);
             $table->decimal('minimum_stock', 12, 2)->default(0);
 

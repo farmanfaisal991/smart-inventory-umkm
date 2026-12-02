@@ -10,8 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Satu UMKM (tenant). Hampir semua data lain terhubung ke sini lewat business_id.
- * owner_id dan is_active tidak fillable: diatur oleh server, bukan dari form.
+ * Tenant (UMKM). owner_id dan is_active dikelola server, sehingga tidak fillable.
  */
 #[Fillable(['name', 'phone', 'email', 'address', 'logo_path', 'timezone', 'currency', 'default_minimum_stock'])]
 class Business extends Model
@@ -31,7 +30,7 @@ class Business extends Model
         return $this->belongsTo(User::class, 'owner_id');
     }
 
-    /** Anggota bisnis beserta role-nya (many-to-many lewat business_user). */
+    /** Anggota bisnis beserta role melalui pivot business_user. */
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class)
@@ -40,7 +39,7 @@ class Business extends Model
             ->withTimestamps();
     }
 
-    /** Baris keanggotaan secara langsung (berguna untuk mengubah role/status). */
+    /** Akses langsung ke baris keanggotaan, mis. untuk mengubah role atau status. */
     public function memberships(): HasMany
     {
         return $this->hasMany(BusinessUser::class);

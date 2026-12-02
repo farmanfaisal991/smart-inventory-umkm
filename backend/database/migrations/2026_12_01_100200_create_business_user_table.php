@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('business_id')->constrained()->cascadeOnDelete();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
 
-            // owner | admin | staff (nilai dijaga oleh PHP Enum di Laravel)
+            // owner | admin | staff (App\Enums\BusinessRole)
             $table->string('role', 20);
 
             // false = user dinonaktifkan dan tidak boleh mengakses bisnis ini lagi

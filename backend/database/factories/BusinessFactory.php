@@ -8,8 +8,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * Pabrik data bisnis palsu untuk automated test.
- * Setiap bisnis yang dibuat otomatis mendaftarkan owner-nya sebagai anggota role owner.
+ * Bisnis beserta keanggotaan owner; bisnis menjadi bisnis aktif owner.
  *
  * @extends Factory<Business>
  */

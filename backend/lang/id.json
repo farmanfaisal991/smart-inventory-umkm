@@ -1,0 +1,6 @@
+{
+    "(and :count more error)": "(dan :count kesalahan lainnya)",
+    "(and :count more errors)": "(dan :count kesalahan lainnya)",
+    "These credentials do not match our records.": "Email atau password salah.",
+    "Unauthenticated.": "Sesi login tidak valid atau sudah berakhir. Silakan login kembali."
+}

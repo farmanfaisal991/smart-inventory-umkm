@@ -1,3 +1,20 @@
 $kind: collection
 variables:
   base_url: ""
+  token: ""
+scripts:
+  - type: http:beforeRequest
+    code: "pm.request.headers.upsert({\r
+
+      \    key: 'Accept',\r
+
+      \    value: 'application/json',\r
+
+      });"
+    language: text/javascript
+auth:
+  - id: ffa68440-17bd-4d57-bb56-cdb6fcbc43df
+    type: bearer
+    name: Bearer Token
+    credentials:
+      token: "{{token}}"

@@ -9,11 +9,10 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Data demo: 2 UMKM yang terpisah, masing-masing dengan owner, admin, staff,
- * kategori, supplier, dan produk berstok awal.
+ * Data demo lokal: dua tenant dengan anggota (owner, admin, staff), kategori,
+ * supplier, dan produk berstok awal.
  *
- * Semua akun demo memakai password: password
- * HANYA untuk pengembangan lokal. Seeder ini menolak berjalan di production.
+ * Password seluruh akun demo: "password". Tidak dijalankan di environment production.
  */
 class DemoSeeder extends Seeder
 {
@@ -72,7 +71,7 @@ class DemoSeeder extends Seeder
                 ['Konveksi Maju Jaya', 'Agus', '081300000003'],
             ],
             'products' => [
-                // SKU PRD-001 sengaja sama dengan Toko Berkah: boleh, karena beda bisnis
+                // SKU PRD-001 sama dengan tenant lain untuk memverifikasi keunikan per bisnis.
                 ['Pakaian', 'PRD-001', 'Kaos Polos Hitam M', 'pcs', 35000, 55000, 5, 30],
                 ['Pakaian', 'KMJ-L', 'Kemeja Batik L', 'pcs', 85000, 135000, 3, 2],          // hampir habis
                 ['Aksesoris', 'HJB-01', 'Hijab Segi Empat', 'pcs', 25000, 40000, 10, 25],
@@ -81,19 +80,16 @@ class DemoSeeder extends Seeder
         ]);
     }
 
-    /**
-     * Membuat satu bisnis lengkap dalam satu database transaction:
-     * jika ada langkah yang gagal, seluruh data bisnis ini dibatalkan.
-     */
+    /** Membuat satu tenant lengkap secara atomik. */
     private function seedBusiness(array $data): void
     {
         DB::transaction(function () use ($data) {
-            // 1. Owner + bisnis. Lewat relasi ownedBusinesses(), owner_id terisi otomatis.
+            // Owner dan bisnis (owner_id diisi oleh relasi).
             [$ownerName, $ownerEmail] = $data['members'][0];
             $owner = User::create(['name' => $ownerName, 'email' => $ownerEmail, 'password' => 'password']);
             $business = $owner->ownedBusinesses()->create($data['business']);
 
-            // 2. Anggota beserta role-nya di tabel business_user
+            // Keanggotaan dan role.
             foreach ($data['members'] as [$name, $email, $role]) {
                 $user = $role === BusinessRole::Owner
                     ? $owner
@@ -109,7 +105,7 @@ class DemoSeeder extends Seeder
                 $user->forceFill(['current_business_id' => $business->id])->save();
             }
 
-            // 3. Kategori dan supplier. Lewat relasi $business->..., business_id terisi otomatis.
+            // Data master (business_id diisi oleh relasi).
             $categories = [];
             foreach ($data['categories'] as $categoryName) {
                 $categories[$categoryName] = $business->categories()->create(['name' => $categoryName]);
@@ -119,9 +115,8 @@ class DemoSeeder extends Seeder
                 $business->suppliers()->create(['name' => $name, 'contact_name' => $contact, 'phone' => $phone]);
             }
 
-            // 4. Produk + stok awal. Stok tidak diisi langsung, tetapi dicatat sebagai
-            //    pergerakan "initial" agar current_stock = jumlah seluruh pergerakan.
-            //    (Nanti diganti dengan StockService pada Tahap 8.)
+            // Stok awal dicatat sebagai movement "initial" agar current_stock = SUM(quantity_change).
+            // TODO: gunakan StockService setelah tersedia.
             foreach ($data['products'] as [$category, $sku, $name, $unit, $buy, $sell, $minimum, $initialStock]) {
                 $product = $business->products()->create([
                     'category_id' => $categories[$category]->id,

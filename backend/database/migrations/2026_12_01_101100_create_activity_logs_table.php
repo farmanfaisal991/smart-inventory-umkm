@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('business_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
 
-            $table->string('action', 50); // contoh: product.created, user.role_changed
+            $table->string('action', 50); // format: <entitas>.<aksi>, mis. product.created
 
             // Data yang dikenai aksi (relasi polimorfik; aman di sini karena hanya log)
             $table->string('subject_type', 100)->nullable();

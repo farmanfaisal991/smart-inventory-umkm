@@ -23,7 +23,7 @@ class PurchaseOrderItem extends Model
         return $this->belongsTo(PurchaseOrder::class);
     }
 
-    /** withTrashed: produk yang sudah diarsipkan tetap tampil di riwayat */
+    /** Termasuk produk yang diarsipkan agar riwayat tetap utuh. */
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class)->withTrashed();

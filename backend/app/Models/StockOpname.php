@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\OpnameStatus;
+use App\Models\Concerns\BelongsToBusiness;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['opname_date', 'notes'])]
 class StockOpname extends Model
 {
+    use BelongsToBusiness;
+
     protected function casts(): array
     {
         return [
@@ -18,11 +21,6 @@ class StockOpname extends Model
             'status' => OpnameStatus::class,
             'completed_at' => 'datetime',
         ];
-    }
-
-    public function business(): BelongsTo
-    {
-        return $this->belongsTo(Business::class);
     }
 
     public function items(): HasMany

@@ -11,7 +11,6 @@ class DatabaseSeeder extends Seeder
 
     /**
      * Seed the application's database.
-     * Dijalankan oleh: php artisan db:seed  atau  php artisan migrate:fresh --seed
      */
     public function run(): void
     {

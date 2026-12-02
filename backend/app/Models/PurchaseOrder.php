@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\PurchaseStatus;
+use App\Models\Concerns\BelongsToBusiness;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,11 +11,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Header pembelian. po_number, status, total_amount, dan kolom audit
- * diatur oleh server (PurchaseService), sehingga tidak fillable.
+ * dikelola PurchaseService, sehingga tidak fillable.
  */
 #[Fillable(['supplier_id', 'purchase_date', 'notes'])]
 class PurchaseOrder extends Model
 {
+    use BelongsToBusiness;
+
     protected function casts(): array
     {
         return [
@@ -26,12 +29,7 @@ class PurchaseOrder extends Model
         ];
     }
 
-    public function business(): BelongsTo
-    {
-        return $this->belongsTo(Business::class);
-    }
-
-    /** withTrashed: supplier yang sudah diarsipkan tetap tampil di riwayat pembelian */
+    /** Termasuk supplier yang diarsipkan agar riwayat pembelian tetap utuh. */
     public function supplier(): BelongsTo
     {
         return $this->belongsTo(Supplier::class)->withTrashed();

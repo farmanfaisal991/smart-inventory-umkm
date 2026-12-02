@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('business_id')->constrained()->cascadeOnDelete();
             $table->foreignId('supplier_id')->constrained()->restrictOnDelete();
 
-            $table->string('po_number', 30); // contoh: PO-202612-0001
+            $table->string('po_number', 30); // format: PO-YYYYMM-NNNN
             $table->date('purchase_date');
             $table->string('status', 20)->default('draft'); // draft | completed | cancelled
             $table->decimal('total_amount', 15, 2)->default(0); // dihitung server dari item

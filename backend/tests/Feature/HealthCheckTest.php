@@ -5,8 +5,7 @@ namespace Tests\Feature;
 use Tests\TestCase;
 
 /**
- * Automated test pertama: memastikan endpoint /api/v1/health bekerja
- * dan semua error di bawah /api dikembalikan dalam format JSON.
+ * Endpoint health dan format error JSON untuk /api.
  */
 class HealthCheckTest extends TestCase
 {
@@ -27,14 +26,14 @@ class HealthCheckTest extends TestCase
     {
         $data = $this->getJson('/api/v1/health')->json();
 
-        // Hanya 5 kunci yang boleh keluar, tidak ada nama database/username/host
+        // Tidak boleh mengekspos detail koneksi database.
         $this->assertSame(['status', 'app', 'api_version', 'database', 'server_time'], array_keys($data));
     }
 
     public function test_unknown_api_route_returns_json_404(): void
     {
         $this->getJson('/api/v1/alamat-yang-tidak-ada')
-            ->assertNotFound() // status HTTP 404
+            ->assertNotFound()
             ->assertJsonStructure(['message']);
     }
 }

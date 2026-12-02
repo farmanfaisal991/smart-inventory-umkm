@@ -2,7 +2,15 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use App\Support\CurrentBusiness;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -11,7 +19,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Konteks tenant per request; di-reset pada setiap siklus request.
+        $this->app->scoped(CurrentBusiness::class);
     }
 
     /**
@@ -19,6 +28,27 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Kebijakan password: minimal 8 karakter, mengandung huruf dan angka.
+        Password::defaults(fn () => Password::min(8)->letters()->numbers());
+
+        // Mitigasi brute force: 5 percobaan per menit per kombinasi email + IP.
+        RateLimiter::for('login', function (Request $request) {
+            return Limit::perMinute(5)->by(Str::lower((string) $request->input('email')).'|'.$request->ip());
+        });
+
+        // Mitigasi pendaftaran massal: 10 per menit per IP.
+        RateLimiter::for('register', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+
+        // Otorisasi berbasis role (config/permissions.php).
+        // Ability di luar daftar izin role diteruskan ke policy (return null).
+        Gate::before(function (User $user, string $ability) {
+            $knownPermissions = collect(config('permissions.roles'))->flatten()->unique();
+
+            if (! $knownPermissions->contains($ability)) {
+                return null;
+            }
+
+            return app(CurrentBusiness::class)->can($ability);
+        });
     }
 }

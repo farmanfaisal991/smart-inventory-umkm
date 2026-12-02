@@ -8,22 +8,16 @@ use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /**
- * Endpoint "cek kesehatan" API: GET /api/v1/health
+ * GET /api/v1/health — status API dan konektivitas database.
  *
- * Dipakai untuk memastikan server API hidup dan tersambung ke database,
- * misalnya oleh frontend, Postman, atau layanan monitoring saat sudah di-deploy.
- * Sengaja TIDAK menampilkan detail rahasia (nama database, user, password, pesan error).
+ * Respons tidak memuat detail konfigurasi maupun pesan error database.
  */
 class HealthController extends Controller
 {
-    /**
-     * __invoke = controller yang hanya punya satu aksi,
-     * sehingga di route cukup ditulis HealthController::class.
-     */
     public function __invoke(): JsonResponse
     {
         try {
-            DB::select('SELECT 1'); // query paling ringan untuk menguji koneksi
+            DB::select('SELECT 1');
             $database = 'ok';
         } catch (Throwable) {
             $database = 'error';
@@ -37,6 +31,6 @@ class HealthController extends Controller
             'api_version' => 'v1',
             'database' => $database,
             'server_time' => now()->toIso8601String(),
-        ], $healthy ? 200 : 503); // 503 = layanan sedang tidak tersedia
+        ], $healthy ? 200 : 503);
     }
 }

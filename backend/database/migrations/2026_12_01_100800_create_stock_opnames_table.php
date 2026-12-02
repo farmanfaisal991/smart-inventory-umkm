@@ -15,7 +15,7 @@ return new class extends Migration
         Schema::create('stock_opnames', function (Blueprint $table) {
             $table->id();
             $table->foreignId('business_id')->constrained()->cascadeOnDelete();
-            $table->string('opname_number', 30); // contoh: OPN-202612-0001
+            $table->string('opname_number', 30); // format: OPN-YYYYMM-NNNN
             $table->date('opname_date');
             $table->string('status', 20)->default('draft'); // draft | completed
             $table->text('notes')->nullable();

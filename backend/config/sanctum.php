@@ -50,7 +50,8 @@ return [
     |
     */
 
-    'expiration' => null,
+    // Dalam menit; default 7 hari.
+    'expiration' => (int) env('SANCTUM_EXPIRATION', 60 * 24 * 7),
 
     /*
     |--------------------------------------------------------------------------

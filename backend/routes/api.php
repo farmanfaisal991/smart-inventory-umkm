@@ -1,21 +1,32 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\HealthController;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| API Routes
+| API v1 (prefix /api/v1)
 |--------------------------------------------------------------------------
-| Semua route di file ini otomatis berawalan /api (diatur di bootstrap/app.php).
-| Kita tambahkan prefix "v1" sehingga alamat lengkapnya: /api/v1/...
-| Versi di URL memudahkan perubahan besar di masa depan (v2) tanpa merusak aplikasi lama.
+| Lapisan akses:
+| - publik       : dibatasi throttle
+| - auth:sanctum : wajib bearer token yang valid
+| - business     : wajib anggota aktif bisnis aktif; data tenant ter-scope otomatis
+| - can:<izin>   : izin role (config/permissions.php)
 */
 
 Route::prefix('v1')->group(function () {
-    // Publik: cek apakah API dan database berjalan
     Route::get('/health', HealthController::class);
+    Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:register');
+    Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
-    // Tahap 3: /auth/register, /auth/login, /auth/logout, /auth/me
-    // Tahap 3 dst.: route yang dilindungi middleware auth:sanctum + bisnis aktif
+    Route::middleware('auth:sanctum')->group(function () {
+        // Tidak memerlukan keanggotaan aktif agar token tetap dapat dicabut.
+        Route::post('/auth/logout', [AuthController::class, 'logout']);
+
+        // Seluruh endpoint data tenant wajib berada di grup ini.
+        Route::middleware('business')->group(function () {
+            Route::get('/auth/me', [AuthController::class, 'me']);
+        });
+    });
 });

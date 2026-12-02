@@ -14,6 +14,7 @@ Aplikasi web manajemen stok multi-tenant untuk UMKM.
 
 - [x] Tahap 0 — Analisis dan perencanaan
 - [x] Tahap 1 — Persiapan lingkungan
-- [ ] Tahap 2 — Backend Laravel
+- [x] Tahap 2 — Backend Laravel
+- [ ] Tahap 3 — Authentication dan multi-tenant
 
 Dokumen perencanaan: [docs/tahap-0-analisis-perencanaan.md](docs/tahap-0-analisis-perencanaan.md)

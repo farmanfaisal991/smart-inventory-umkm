@@ -15,17 +15,15 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
 /**
- * Akun login. Role TIDAK disimpan di sini, tetapi di business_user,
- * karena satu orang bisa punya role berbeda di bisnis berbeda.
- *
- * current_business_id sengaja tidak fillable: hanya diatur oleh server.
+ * Akun pengguna. Role disimpan per bisnis di business_user, bukan di tabel ini.
+ * current_business_id dikelola server, sehingga tidak fillable.
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable; // HasApiTokens: user bisa memiliki token login Sanctum
+    use HasApiTokens, HasFactory, Notifiable;
 
     /**
      * Get the attributes that should be cast.
@@ -37,11 +35,11 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
-            'password' => 'hashed', // otomatis di-hash saat disimpan
+            'password' => 'hashed',
         ];
     }
 
-    /** Semua bisnis tempat user ini menjadi anggota (beserta role-nya di pivot). */
+    /** Bisnis tempat pengguna menjadi anggota, beserta role pada pivot. */
     public function businesses(): BelongsToMany
     {
         return $this->belongsToMany(Business::class)
@@ -50,13 +48,13 @@ class User extends Authenticatable
             ->withTimestamps();
     }
 
-    /** Bisnis yang sedang aktif untuk user ini. */
+    /** Bisnis aktif pengguna. */
     public function currentBusiness(): BelongsTo
     {
         return $this->belongsTo(Business::class, 'current_business_id');
     }
 
-    /** Bisnis-bisnis yang dimiliki user ini sebagai owner utama. */
+    /** Bisnis dengan pengguna ini sebagai owner utama. */
     public function ownedBusinesses(): HasMany
     {
         return $this->hasMany(Business::class, 'owner_id');

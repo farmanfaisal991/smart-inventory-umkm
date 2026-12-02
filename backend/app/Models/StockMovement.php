@@ -4,14 +4,17 @@ namespace App\Models;
 
 use App\Enums\MovementType;
 use App\Enums\StockOutReason;
+use App\Models\Concerns\BelongsToBusiness;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
- * Satu baris buku besar stok. Hanya dibuat oleh StockService dan tidak pernah diubah.
- * business_id tidak fillable: selalu diisi server sesuai bisnis aktif.
+ * Baris buku besar stok (append-only).
+ *
+ * Dibuat oleh StockService; tidak pernah di-update atau dihapus.
+ * Koreksi dilakukan dengan baris reversal.
  */
 #[Fillable([
     'product_id', 'type', 'reason', 'quantity_change', 'stock_before', 'stock_after',
@@ -20,7 +23,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 ])]
 class StockMovement extends Model
 {
-    /** Tabel ini tidak punya kolom updated_at karena barisnya tidak pernah di-update */
+    use BelongsToBusiness;
+
+    /** Append-only: tidak memiliki kolom updated_at. */
     const UPDATED_AT = null;
 
     protected function casts(): array
@@ -33,11 +38,6 @@ class StockMovement extends Model
             'stock_after' => 'decimal:2',
             'movement_date' => 'date',
         ];
-    }
-
-    public function business(): BelongsTo
-    {
-        return $this->belongsTo(Business::class);
     }
 
     public function product(): BelongsTo
@@ -55,13 +55,13 @@ class StockMovement extends Model
         return $this->belongsTo(StockOpname::class);
     }
 
-    /** Untuk baris pembalikan: transaksi asli yang dibalik */
+    /** Pada baris reversal: transaksi asli yang dibalik. */
     public function reversedMovement(): BelongsTo
     {
         return $this->belongsTo(self::class, 'reversed_movement_id');
     }
 
-    /** Untuk transaksi asli: baris pembalikannya (jika pernah dibatalkan) */
+    /** Pada transaksi asli: baris reversal-nya, jika ada. */
     public function reversal(): HasOne
     {
         return $this->hasOne(self::class, 'reversed_movement_id');

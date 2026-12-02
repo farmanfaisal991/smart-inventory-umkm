@@ -1,0 +1,33 @@
+$kind: http-request
+url: "{{base_url}}/auth/register"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"name\": \"Faisal\",\r
+
+    \    \"email\": \"faisal@tokoku.test\",\r
+
+    \    \"password\": \"rahasia123\",\r
+
+    \    \"password_confirmation\": \"rahasia123\",\r
+
+    \    \"business_name\": \"Toko Faisal\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "if (pm.response.code === 201) {\r
+
+      \    const data = pm.response.json().data;\r
+
+      \    pm.collectionVariables.set(\r
+
+      \        'token', data.token\r
+
+      \    );\r
+
+      }"
+    language: text/javascript
+order: 6000
