@@ -24,6 +24,9 @@ backend/storage/logs/*.log
 *.sql
 *.sql.gz
 
+# ===== Dokumen pribadi (log book PKL) =====
+logbook/
+
 # ===== File editor & sistem operasi =====
 .vscode/*
 !.vscode/extensions.json
