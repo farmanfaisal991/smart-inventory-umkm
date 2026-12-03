@@ -18,6 +18,7 @@ const INITIAL_FORM = {
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_PATTERN = /^[0-9+\-\s()]{8,20}$/;
 
 function validate(form) {
   const errors = {};
@@ -25,6 +26,13 @@ function validate(form) {
   if (!form.business_name.trim()) {
     errors.business_name = "Nama toko wajib diisi.";
   }
+
+  const phone = form.business_phone.trim();
+  if (phone && !PHONE_PATTERN.test(phone)) {
+    errors.business_phone =
+      "Nomor telepon hanya boleh angka, spasi, +, -, dan tanda kurung (8-20 karakter)";
+  }
+
   if (!form.name.trim()) {
     errors.name = "Nama pemilik wajib diisi.";
   }

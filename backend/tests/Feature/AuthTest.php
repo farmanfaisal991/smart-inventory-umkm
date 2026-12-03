@@ -76,6 +76,17 @@ class AuthTest extends TestCase
         ]))->assertUnprocessable()->assertJsonValidationErrors(['password' => 'Konfirmasi password tidak cocok.']);
     }
 
+    /** Nomor telepon hanya menerima angka, spasi, +, -, dan tanda kurung. */
+    public function test_register_validates_phone_number_format(): void
+    {
+        $this->postJson('/api/v1/auth/register', $this->registerPayload(['business_phone' => 'telepon-abc']))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['business_phone']);
+
+        $this->postJson('/api/v1/auth/register', $this->registerPayload(['business_phone' => '+62 812-3456-7890']))
+            ->assertCreated();
+    }
+
     /** AUTH-03 — registrasi bersifat atomik. */
     public function test_register_is_rolled_back_completely_when_a_step_fails(): void
     {

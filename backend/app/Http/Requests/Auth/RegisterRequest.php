@@ -32,7 +32,14 @@ class RegisterRequest extends FormRequest
             'email' => ['required', 'string', 'email', 'max:150', 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::defaults()],
             'business_name' => ['required', 'string', 'max:150'],
-            'business_phone' => ['nullable', 'string', 'max:30'],
+            'business_phone' => ['nullable', 'string', 'regex:/^[0-9+\-\s()]{8,20}$/'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'business_phone.regex' => 'Nomor telepon hanya boleh berisi angka, spasi, +, -, dan tanda kurung (8–20 karakter).',
         ];
     }
 }
