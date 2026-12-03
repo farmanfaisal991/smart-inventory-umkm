@@ -5,13 +5,13 @@ function TextField({ label, error, endAdornment, ...inputProps }) {
   const errorId = `${id}-error`;
 
   const inputClass = [
-    "w-full rounded-lg border px-2 py-3 text-base",
+    "w-full rounded-lg border px-3 py-3 text-base",
     "outline-none focus:ring-2",
     endAdornment ? "pr-12" : "",
     error
       ? "border-red-400 focus:ring-red-100"
       : "border-slate-300 focus:border-emerald-500 focus:ring-emerald-100",
-  ].join("");
+  ].join(" ");
 
   return (
     <div>
@@ -22,7 +22,7 @@ function TextField({ label, error, endAdornment, ...inputProps }) {
         <input
           id={id}
           aria-invalid={Boolean(error)}
-          aria-describedy={error ? errorId : undefined}
+          aria-describedby={error ? errorId : undefined}
           className={inputClass}
           {...inputProps}
         />

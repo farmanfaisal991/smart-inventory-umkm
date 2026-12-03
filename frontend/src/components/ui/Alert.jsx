@@ -1,10 +1,10 @@
 const VARIANTS = {
-  seccess: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  error: "border-red-200 bg-red-50 text-700",
+  success: "border-emerald-200 bg-emerald-50 text-emerald-800",
+  error: "border-red-200 bg-red-50 text-red-700",
 };
 function Alert({ type = "error", children }) {
   if (!children) {
-    return nill;
+    return null;
   }
   return (
     <div

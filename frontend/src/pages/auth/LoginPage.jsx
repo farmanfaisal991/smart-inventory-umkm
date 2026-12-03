@@ -34,7 +34,7 @@ function LoginPage() {
     setFieldErrors((current) => ({ ...current, [name]: undefined }));
   }
 
-  async function handSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     setMessage(null);
 
@@ -63,7 +63,7 @@ function LoginPage() {
   }
   return (
     <AuthLayout title="Masuk" subtitle="Kelola stok toko Anda dengan mudah :)">
-      <form onSubmit={handSubmit} noValidate className="space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {message && <Alert type={message.type}>{message.text}</Alert>}
         <TextField
           label="Email"
@@ -89,7 +89,7 @@ function LoginPage() {
         </Button>
       </form>
 
-      <p>
+      <p className="mt-6 text-center text-sm text-slate-600">
         Belum punya akun?{" "}
         <Link to="/register" className="font-semibold text-emerald-700">
           Daftarkan toko anda
