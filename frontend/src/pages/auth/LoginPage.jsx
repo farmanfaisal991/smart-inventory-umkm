@@ -6,7 +6,7 @@ import Button from "../../components/ui/Button";
 import PasswordField from "../../components/ui/PasswordField";
 import TextField from "../../components/ui/TextField";
 import AuthLayout from "../../layouts/AuthLayout";
-import { getErrorMesaage, getFieldErrors } from "../../utils/apiErrors";
+import { getErrorMessage, getFieldErrors } from "../../utils/apiErrors";
 
 const INITIAL_FORM = { email: "", password: "" };
 
@@ -55,7 +55,7 @@ function LoginPage() {
       const serveErrors = getFieldErrors(error);
       setFieldErrors(serveErrors);
       if (Object.keys(serveErrors).length === 0) {
-        setMessage({ type: "error", text: getErrorMesaage(error) });
+        setMessage({ type: "error", text: getErrorMessage(error) });
       }
     } finally {
       setLoading(false);

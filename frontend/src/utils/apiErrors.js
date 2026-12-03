@@ -1,5 +1,5 @@
 //pesan dari respons Axios.
-export function getErrorMesaage(error) {
+export function getErrorMessage(error) {
   if (!error.response) {
     return "Tidak dapat terhubung ke server . Periksa koneksi Anda.";
   }
