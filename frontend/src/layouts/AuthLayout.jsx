@@ -1,23 +1,27 @@
-import { Package } from "lucide-react";
+const CARD_CLASS = [
+  "mt-10 sm:mt-6",
+  "sm:rounded-lg sm:border sm:border-stone-200",
+  "sm:bg-stone-50 sm:p-8",
+].join(" ");
 
 function AuthLayout({ title, subtitle, children }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10">
+    <main className="flex min-h-screen items-center justify-center px-5 py-12">
       <div className="w-full max-w-md">
-        <div className="mb-6 flex items-center justify-center gap-2 text-emerald-700">
-          <Package size={28} />
-          <span className="text-2xl font-bold">Smart Inventory</span>
-        </div>
+        <p className="text-xl font-bold text-stone-900">
+          Smart Inventory
+        </p>
 
-        <section className="rounded-2xl bg-white p-6 shadow-sm sm:p-8">
-          <h1 className="text-2xl font-bold text-slate-900 text-center">
+        <div className={CARD_CLASS}>
+          <h1 className="text-2xl font-semibold tracking-tight">
             {title}
           </h1>
           {subtitle && (
-            <p className="mt-1 text-slate-600 text-center">{subtitle}</p>
+            <p className="mt-1.5 text-sm text-stone-500">{subtitle}</p>
           )}
-          <div className="mt-6">{children}</div>
-        </section>
+
+          <div className="mt-8">{children}</div>
+        </div>
       </div>
     </main>
   );

@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Link } from "react-router";
-import { registerRequest } from "../../api/auth";
+import { useNavigate } from "react-router";
 import Alert from "../../components/ui/Alert";
 import Button from "../../components/ui/Button";
 import PasswordField from "../../components/ui/PasswordField";
 import TextField from "../../components/ui/TextField";
+import useAuth from "../../hooks/useAuth";
 import AuthLayout from "../../layouts/AuthLayout";
+import TextLink from "../../components/ui/TextLink";
 import { getErrorMessage, getFieldErrors } from "../../utils/apiErrors";
 
 const INITIAL_FORM = {
@@ -53,15 +54,18 @@ function validate(form) {
   }
 
   if (form.password_confirmation !== form.password) {
-    errors.password_confirmation = "konfirmasi password tidak cocok.";
+    errors.password_confirmation = "Konfirmasi password tidak cocok.";
   }
   return errors;
 }
 
 function RegisterPage() {
+  const { register } = useAuth();
+  const navigate = useNavigate();
+
   const [form, setForm] = useState(INITIAL_FORM);
   const [fieldErrors, setFieldErrors] = useState({});
-  const [message, setMessage] = useState(null);
+  const [errorMessage, setErrorMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
   function handleChange(event) {
@@ -72,28 +76,24 @@ function RegisterPage() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setMessage(null);
+    setErrorMessage("");
 
     const errors = validate(form);
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) {
       return;
     }
+
     setLoading(true);
     try {
-      const data = await registerRequest(form);
-      setForm(INITIAL_FORM);
-      setMessage({
-        type: "success",
-        text: `Registrasi berhasil. Toko ${data.business.name} sudah dibuat`,
-      });
+      await register(form);
+      navigate("/", { replace: true });
     } catch (error) {
-      const serveErrors = getFieldErrors(error);
-      setFieldErrors(serveErrors);
-      if (Object.keys(serveErrors).length === 0) {
-        setMessage({ type: "error", text: getErrorMessage(error) });
+      const serverErrors = getFieldErrors(error);
+      setFieldErrors(serverErrors);
+      if (Object.keys(serverErrors).length === 0) {
+        setErrorMessage(getErrorMessage(error));
       }
-    } finally {
       setLoading(false);
     }
   }
@@ -104,9 +104,10 @@ function RegisterPage() {
       subtitle="Gratis. Data toko Anda terpisah dan aman."
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
-        {message && <Alert type={message.type}>{message.text}</Alert>}
-        <p className="text-sm font-semibold text-slate-500">Data Toko</p>
-
+        <Alert type="error">{errorMessage}</Alert>
+        <p className="text-xs font-medium uppercase tracking-wide text-stone-500">
+          Data toko
+        </p>
         <TextField
           label="Nama Toko"
           name="business_name"
@@ -127,7 +128,7 @@ function RegisterPage() {
           error={fieldErrors.business_phone}
         />
 
-        <p className="pt-2 text-sm font-semibold text-slate-500">
+        <p className="pt-4 text-xs font-medium uppercase tracking-wide text-stone-500">
           Data pemilik
         </p>
 
@@ -173,11 +174,8 @@ function RegisterPage() {
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-600">
-        Sudah punya akun?{" "}
-        <Link to="/login" className="font-semibold text-emerald-700">
-          Masuk
-        </Link>
+      <p className="mt-8 text-sm text-stone-500">
+        Sudah punya akun? <TextLink to="/login">Masuk</TextLink>
       </p>
     </AuthLayout>
   );

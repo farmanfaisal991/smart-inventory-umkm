@@ -14,10 +14,10 @@ function PasswordField(props) {
         <button
           type="button"
           onClick={() => setVisible((current) => !current)}
-          aria-label={visible ? "sembunyikan password" : "tampilakan password"}
-          className="flex h-full w-12 items-center justify-center text-slate-500"
+          aria-label={visible ? "Sembunyikan password" : "Tampilkan password"}
+          className="flex h-full w-11 items-center justify-center text-stone-400 hover:text-stone-700"
         >
-          <Icon size={20} />
+          <Icon size={18} />
         </button>
       }
     />

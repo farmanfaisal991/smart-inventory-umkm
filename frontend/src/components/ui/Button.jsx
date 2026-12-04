@@ -1,17 +1,26 @@
+const VARIANTS = {
+  primary: "bg-stone-900 text-stone-50 hover:bg-stone-700",
+  secondary:
+    "border border-stone-300 text-stone-800 hover:bg-stone-200/70",
+};
+
 function Button({
   children,
+  variant = "primary",
   loading = false,
   disabled = false,
   type = "button",
-  classname = "",
+  className = "",
   ...props
 }) {
   const buttonClass = [
-    "inline-flex w-full items-center justify-center rounded-lg",
-    "bg-emerald-600 px-4 py-3 font-semibold text-white",
-    "hover:bg-emerald-700",
-    "disabled:cursor-not-allowed disabled:opacity-60",
-    classname,
+    "inline-flex w-full items-center justify-center rounded-md",
+    "px-4 py-2.5 text-sm font-medium transition-colors",
+    "focus-visible:outline-2 focus-visible:outline-offset-2",
+    "focus-visible:outline-stone-900",
+    "disabled:cursor-not-allowed disabled:opacity-50",
+    VARIANTS[variant],
+    className,
   ].join(" ");
 
   return (

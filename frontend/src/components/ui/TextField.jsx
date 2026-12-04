@@ -5,20 +5,25 @@ function TextField({ label, error, endAdornment, ...inputProps }) {
   const errorId = `${id}-error`;
 
   const inputClass = [
-    "w-full rounded-lg border px-3 py-3 text-base",
-    "outline-none focus:ring-2",
-    endAdornment ? "pr-12" : "",
+    "block w-full rounded-md border bg-white px-3 py-2.5",
+    "text-base text-stone-900 outline-none transition-colors",
+    "placeholder:text-stone-400 focus:ring-1",
+    endAdornment ? "pr-11" : "",
     error
-      ? "border-red-400 focus:ring-red-100"
-      : "border-slate-300 focus:border-emerald-500 focus:ring-emerald-100",
+      ? "border-red-300 focus:border-red-600 focus:ring-red-600"
+      : "border-stone-300 focus:border-stone-900 focus:ring-stone-900",
   ].join(" ");
 
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-medium text-slate-700">
+      <label
+        htmlFor={id}
+        className="block text-sm font-medium text-stone-700"
+      >
         {label}
       </label>
-      <div className="relative mt-1">
+
+      <div className="relative mt-1.5">
         <input
           id={id}
           aria-invalid={Boolean(error)}
@@ -34,7 +39,7 @@ function TextField({ label, error, endAdornment, ...inputProps }) {
       </div>
 
       {error && (
-        <p id={errorId} className="mt-1 text-sm text-red-600">
+        <p id={errorId} className="mt-1.5 text-sm text-red-700">
           {error}
         </p>
       )}
