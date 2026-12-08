@@ -9,6 +9,7 @@ import RegisterPage from "./pages/auth/RegisterPage";
 import GuestRoute from "./routes/GuestRoute";
 import PermissionRoute from "./routes/PermissionRoute";
 import ProtectedRoute from "./routes/ProtectedRoute";
+import MenuPage from "./pages/MenuPage";
 
 // route sementara
 const UPCOMING_PAGES = [
@@ -41,6 +42,7 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
               <Route path="/" element={<DashboardPage />} />
+              <Route path="/menu" element={<MenuPage />} />
 
               {UPCOMING_PAGES.map(({ path, title, permission }) => (
                 <Route
