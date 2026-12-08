@@ -1,24 +1,59 @@
 import { BrowserRouter, Route, Routes } from "react-router";
 import AuthProvider from "./context/AuthProvider";
+import AppLayout from "./layouts/AppLayout";
 import DashboardPage from "./pages/DashboardPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import PlaceholderPage from "./pages/PlaceholderPage";
 import LoginPage from "./pages/auth/LoginPage";
 import RegisterPage from "./pages/auth/RegisterPage";
-import GuestRoute  from "./routes/GuestRoute";
+import GuestRoute from "./routes/GuestRoute";
+import PermissionRoute from "./routes/PermissionRoute";
 import ProtectedRoute from "./routes/ProtectedRoute";
+
+// route sementara
+const UPCOMING_PAGES = [
+  { path: "/reports", title: "Laporan", permission: "reports.view" },
+  { path: "/products", title: "Produk", permission: "products.view" },
+  { path: "/categories", title: "Kategori", permission: "categories.view" },
+  { path: "/stock", title: "Stok Masuk & Keluar", permission: "stock.record" },
+  { path: "/movements", title: "Riwayat Stok", permission: "stock.record" },
+  { path: "/opname", title: "Stock Opname", permission: "opname.manage" },
+  { path: "/purchases", title: "Pembelian", permission: "purchases.manage" },
+  { path: "/suppliers", title: "Supplier", permission: "suppliers.manage" },
+  { path: "/users", title: "Pengguna", permission: "users.manage" },
+  {
+    path: "/settings",
+    title: "Pengaturan Toko",
+    permission: "business.manage",
+  },
+];
 
 function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
         <Routes>
-          <Route element={<GuestRoute  />}>
+          <Route element={<GuestRoute />}>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
           </Route>
 
           <Route element={<ProtectedRoute />}>
-            <Route path="/" element={<DashboardPage />} />
+            <Route element={<AppLayout />}>
+              <Route path="/" element={<DashboardPage />} />
+
+              {UPCOMING_PAGES.map(({ path, title, permission }) => (
+                <Route
+                  key={path}
+                  element={<PermissionRoute permission={permission} />}
+                >
+                  <Route
+                    path={path}
+                    element={<PlaceholderPage title={title} />}
+                  />
+                </Route>
+              ))}
+            </Route>
           </Route>
 
           <Route path="*" element={<NotFoundPage />} />

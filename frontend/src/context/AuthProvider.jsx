@@ -1,3 +1,5 @@
+import { setUnauthorizedHandler, tokenStorage } from "../api/client";
+import { AuthContext } from "./authContext";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   fetchCurrentUser,
@@ -5,8 +7,6 @@ import {
   logoutRequest,
   registerRequest,
 } from "../api/auth";
-import { setUnauthorizedHandler, tokenStorage } from "../api/client";
-import { AuthContext } from "./authContext";
 
 function toSession(data) {
   return {
@@ -96,8 +96,7 @@ function AuthProvider({ children }) {
       business: session?.business ?? null,
       role: session?.role ?? null,
       permissions: session?.permissions ?? [],
-      can: (permission) =>
-        session?.permissions?.includes(permission) ?? false,
+      can: (permission) => session?.permissions?.includes(permission) ?? false,
       login,
       register,
       logout,
