@@ -10,12 +10,12 @@ import GuestRoute from "./routes/GuestRoute";
 import PermissionRoute from "./routes/PermissionRoute";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import MenuPage from "./pages/MenuPage";
+import CategoriesPage from "./pages/categories/CategoriesPage";
 
 // route sementara
 const UPCOMING_PAGES = [
   { path: "/reports", title: "Laporan", permission: "reports.view" },
   { path: "/products", title: "Produk", permission: "products.view" },
-  { path: "/categories", title: "Kategori", permission: "categories.view" },
   { path: "/stock", title: "Stok Masuk & Keluar", permission: "stock.record" },
   { path: "/movements", title: "Riwayat Stok", permission: "stock.record" },
   { path: "/opname", title: "Stock Opname", permission: "opname.manage" },
@@ -43,6 +43,10 @@ function App() {
             <Route element={<AppLayout />}>
               <Route path="/" element={<DashboardPage />} />
               <Route path="/menu" element={<MenuPage />} />
+
+              <Route element={<PermissionRoute permission="categories.view" />}>
+                <Route path="/categories" element={<CategoriesPage />} />
+              </Route>
 
               {UPCOMING_PAGES.map(({ path, title, permission }) => (
                 <Route
