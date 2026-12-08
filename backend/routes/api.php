@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\HealthController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +28,17 @@ Route::prefix('v1')->group(function () {
         // Seluruh endpoint data tenant wajib berada di grup ini.
         Route::middleware('business')->group(function () {
             Route::get('/auth/me', [AuthController::class, 'me']);
+
+            Route::middleware('can:categories.view')->group(function () {
+                Route::get('/categories', [CategoryController::class, 'index']);
+                Route::get('/categories/{category}', [CategoryController::class, 'show']);
+            });
+
+            Route::middleware('can:categories.manage')->group(function () {
+                Route::post('/categories', [CategoryController::class, 'store']);
+                Route::put('/categories/{category}', [CategoryController::class, 'update']);
+                Route::delete('/categories/{category}', [CategoryController::class, 'destroy']);
+            });
         });
     });
 });
