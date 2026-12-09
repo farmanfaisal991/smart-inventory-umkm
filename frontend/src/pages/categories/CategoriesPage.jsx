@@ -1,52 +1,28 @@
+import { useQuery } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
-import { useState, useEffect } from "react";
-import { fetchCategories } from "../../api/categories";
+import { useState } from "react";
+import { CATEGORIES_QUERY_KEY, fetchCategories } from "../../api/categories";
 import Alert from "../../components/ui/Alert";
 import Button from "../../components/ui/Button";
 import Modal from "../../components/ui/Modal";
 import PageHeader from "../../components/ui/PageHeader";
 import useAuth from "../../hooks/useAuth";
 import { getErrorMessage } from "../../utils/apiErrors";
-import CategoryList from "./CategoryList";
 import CategoryForm from "./CategoryForm";
+import CategoryList from "./CategoryList";
 
 function CategoriesPage() {
   const { can } = useAuth();
   const canManage = can("categories.manage");
 
-  const [categories, setCategories] = useState([]);
-  const [status, setStatus] = useState("loading");
-  const [errorMessage, setErrorMessage] = useState("");
-  const [reloadKey, setReloadKey] = useState(0);
+  const categoriesQuery = useQuery({
+    queryKey: CATEGORIES_QUERY_KEY,
+    queryFn: ({ signal }) => fetchCategories(signal),
+  });
 
   // null = dialog tertutup; { category: null } = tambah; { category } = ubah.
-
   const [formState, setFormState] = useState(null);
   const [successMessage, setSuccessMessage] = useState("");
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    fetchCategories(controller.signal)
-      .then((data) => {
-        setCategories(data);
-        setStatus("ready");
-      })
-      .catch((error) => {
-        if (controller.signal.aborted) {
-          return;
-        }
-        setErrorMessage(getErrorMessage(error));
-        setStatus("error");
-      });
-
-    return () => controller.abort();
-  }, [reloadKey]);
-
-  function handleRetry() {
-    setStatus("loading");
-    setReloadKey((current) => current + 1);
-  }
 
   function openForm(category = null) {
     setSuccessMessage("");
@@ -60,7 +36,6 @@ function CategoriesPage() {
   function handleSaved(message) {
     setFormState(null);
     setSuccessMessage(message);
-    setReloadKey((current) => current + 1);
   }
 
   return (
@@ -82,7 +57,7 @@ function CategoriesPage() {
         </div>
       )}
 
-      {status === "loading" && (
+      {categoriesQuery.isPending && (
         <p
           role="status"
           className="flex items-center gap-2 text-sm text-stone-500"
@@ -92,20 +67,24 @@ function CategoriesPage() {
         </p>
       )}
 
-      {status === "error" && (
+      {categoriesQuery.isError && (
         <div className="space-y-3">
-          <Alert type="error">{errorMessage}</Alert>
+          <Alert type="error">{getErrorMessage(categoriesQuery.error)}</Alert>
           <div className="sm:w-40">
-            <Button variant="secondary" onClick={handleRetry}>
+            <Button
+              variant="secondary"
+              loading={categoriesQuery.isFetching}
+              onClick={() => categoriesQuery.refetch()}
+            >
               Coba lagi
             </Button>
           </div>
         </div>
       )}
 
-      {status === "ready" && (
+      {categoriesQuery.isSuccess && (
         <CategoryList
-          categories={categories}
+          categories={categoriesQuery.data}
           canManage={canManage}
           onEdit={openForm}
         />
@@ -125,4 +104,5 @@ function CategoriesPage() {
     </>
   );
 }
+
 export default CategoriesPage;

@@ -1,5 +1,10 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { createCategory, updateCategory } from "../../api/categories";
+import {
+  CATEGORIES_QUERY_KEY,
+  createCategory,
+  updateCategory,
+} from "../../api/categories";
 import Alert from "../../components/ui/Alert";
 import Button from "../../components/ui/Button";
 import TextField from "../../components/ui/TextField";
@@ -22,16 +27,31 @@ function validate(form) {
   return errors;
 }
 
-// null untuk tambah kategori, isi data untuk edit kategori
-
+// category bernilai null untuk tambah, berisi data kategori untuk ubah.
 function CategoryForm({ category, onCancel, onSaved }) {
+  const queryClient = useQueryClient();
   const [form, setForm] = useState({
     name: category?.name ?? "",
     description: category?.description ?? "",
   });
   const [fieldErrors, setFieldErrors] = useState({});
   const [errorMessage, setErrorMessage] = useState("");
-  const [saving, setSaving] = useState(false);
+
+  const saveMutation = useMutation({
+    mutationFn: (payload) =>
+      category ? updateCategory(category.id, payload) : createCategory(payload),
+    onSuccess: (result) => {
+      queryClient.invalidateQueries({ queryKey: CATEGORIES_QUERY_KEY });
+      onSaved(result.message);
+    },
+    onError: (error) => {
+      const serverErrors = getFieldErrors(error);
+      setFieldErrors(serverErrors);
+      if (Object.keys(serverErrors).length === 0) {
+        setErrorMessage(getErrorMessage(error));
+      }
+    },
+  });
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -39,7 +59,7 @@ function CategoryForm({ category, onCancel, onSaved }) {
     setFieldErrors((current) => ({ ...current, [name]: undefined }));
   }
 
-  async function handleSubmit(event) {
+  function handleSubmit(event) {
     event.preventDefault();
     setErrorMessage("");
 
@@ -49,25 +69,10 @@ function CategoryForm({ category, onCancel, onSaved }) {
       return;
     }
 
-    const payload = {
+    saveMutation.mutate({
       name: form.name.trim(),
       description: form.description.trim() || null,
-    };
-
-    setSaving(true);
-    try {
-      const result = category
-        ? await updateCategory(category.id, payload)
-        : await createCategory(payload);
-      onSaved(result.message);
-    } catch (error) {
-      const serverErrors = getFieldErrors(error);
-      setFieldErrors(serverErrors);
-      if (Object.keys(serverErrors).length === 0) {
-        setErrorMessage(getErrorMessage(error));
-      }
-      setSaving(false);
-    }
+    });
   }
 
   return (
@@ -93,10 +98,14 @@ function CategoryForm({ category, onCancel, onSaved }) {
       />
 
       <div className="grid grid-cols-2 gap-2 pt-2">
-        <Button variant="secondary" onClick={onCancel} disabled={saving}>
+        <Button
+          variant="secondary"
+          onClick={onCancel}
+          disabled={saveMutation.isPending}
+        >
           Batal
         </Button>
-        <Button type="submit" loading={saving}>
+        <Button type="submit" loading={saveMutation.isPending}>
           Simpan
         </Button>
       </div>

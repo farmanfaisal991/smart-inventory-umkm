@@ -1,4 +1,7 @@
-import apiClient from "./client";
+ import apiClient from "./client";
+
+// Label cache TanStack Query untuk daftar kategori.
+export const CATEGORIES_QUERY_KEY = ["categories"];
 
 export async function fetchCategories(signal) {
   const response = await apiClient.get("/categories", { signal });
@@ -6,12 +9,12 @@ export async function fetchCategories(signal) {
 }
 
 export async function createCategory(payload) {
-  const response = await apiClient.post("/categories",payload);
+  const response = await apiClient.post("/categories", payload);
   return response.data;
 }
 
-export async function updateCategory(id,payload) {
-  const response = await apiClient.put(`/categories/${id}`,payload);
+export async function updateCategory(id, payload) {
+  const response = await apiClient.put(`/categories/${id}`, payload);
   return response.data;
 }
 
