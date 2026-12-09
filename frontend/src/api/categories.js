@@ -1,4 +1,4 @@
- import apiClient from "./client";
+import apiClient from "./client";
 
 // Label cache TanStack Query untuk daftar kategori.
 export const CATEGORIES_QUERY_KEY = ["categories"];

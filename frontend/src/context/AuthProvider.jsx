@@ -7,7 +7,7 @@ import {
   logoutRequest,
   registerRequest,
 } from "../api/auth";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 
 function toSession(data) {
   return {

@@ -1,7 +1,7 @@
 const VARIANTS = {
   primary: "bg-stone-900 text-stone-50 hover:bg-stone-700",
-  secondary:
-    "border border-stone-300 text-stone-800 hover:bg-stone-200/70",
+  secondary: "border border-stone-300 text-stone-800 hover:bg-stone-200/70",
+  danger: "bg-red-700 text-stone-50 hover:bg-red-800",
 };
 
 function Button({

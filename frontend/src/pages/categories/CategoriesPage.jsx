@@ -10,6 +10,7 @@ import useAuth from "../../hooks/useAuth";
 import { getErrorMessage } from "../../utils/apiErrors";
 import CategoryForm from "./CategoryForm";
 import CategoryList from "./CategoryList";
+import DeleteCategoryConfirm from "./DeleteCategoryConfirm";
 
 function CategoriesPage() {
   const { can } = useAuth();
@@ -22,6 +23,7 @@ function CategoriesPage() {
 
   // null = dialog tertutup; { category: null } = tambah; { category } = ubah.
   const [formState, setFormState] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [successMessage, setSuccessMessage] = useState("");
 
   function openForm(category = null) {
@@ -35,6 +37,20 @@ function CategoriesPage() {
 
   function handleSaved(message) {
     setFormState(null);
+    setSuccessMessage(message);
+  }
+
+  function openDelete(category) {
+    setSuccessMessage("");
+    setDeleteTarget(category);
+  }
+
+  function closeDelete() {
+    setDeleteTarget(null);
+  }
+
+  function handleDeleted(message) {
+    setDeleteTarget(null);
     setSuccessMessage(message);
   }
 
@@ -87,6 +103,7 @@ function CategoriesPage() {
           categories={categoriesQuery.data}
           canManage={canManage}
           onEdit={openForm}
+          onDelete={openDelete}
         />
       )}
 
@@ -99,6 +116,18 @@ function CategoriesPage() {
           category={formState?.category ?? null}
           onCancel={closeForm}
           onSaved={handleSaved}
+        />
+      </Modal>
+
+      <Modal
+        open={deleteTarget !== null}
+        title="Hapus kategori"
+        onClose={closeDelete}
+      >
+        <DeleteCategoryConfirm
+          category={deleteTarget}
+          onCancel={closeDelete}
+          onDeleted={handleDeleted}
         />
       </Modal>
     </>
