@@ -7,6 +7,7 @@ import {
   logoutRequest,
   registerRequest,
 } from "../api/auth";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 function toSession(data) {
   return {
@@ -18,22 +19,29 @@ function toSession(data) {
 }
 
 function AuthProvider({ children }) {
+  const queryClient = useQueryClient();
   const [session, setSession] = useState(null);
   const [status, setStatus] = useState(() =>
     tokenStorage.get() ? "checking" : "guest",
   );
 
+  // Cache data dari sesi sebelumnya tidak boleh terbawa ke sesi berikutnya.
   const clearSession = useCallback(() => {
     tokenStorage.clear();
+    queryClient.clear();
     setSession(null);
     setStatus("guest");
-  }, []);
+  }, [queryClient]);
 
-  const startSession = useCallback((data) => {
-    tokenStorage.set(data.token);
-    setSession(toSession(data));
-    setStatus("authenticated");
-  }, []);
+  const startSession = useCallback(
+    (data) => {
+      tokenStorage.set(data.token);
+      queryClient.clear();
+      setSession(toSession(data));
+      setStatus("authenticated");
+    },
+    [queryClient],
+  );
 
   useEffect(() => {
     setUnauthorizedHandler(clearSession);
