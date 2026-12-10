@@ -25,7 +25,7 @@ class ProductIndexRequest extends FormRequest
         return [
             'search' => ['nullable', 'string', 'max:100'],
             'category_id' => ['nullable', 'integer', 'min:1'],
-            'status' => ['nullable', Rule::in(['active', 'inactive'])],
+            'status' => ['nullable', Rule::in(['active', 'inactive', 'archived'])],
             'stock_status' => ['nullable', Rule::enum(StockStatus::class)],
             'sort' => ['nullable', Rule::in($this->sortOptions())],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
@@ -57,6 +57,6 @@ class ProductIndexRequest extends FormRequest
             $columns[] = 'purchase_price';
         }
 
-        return [...$columns, ...array_map(fn (string $column) => "-{$column}", $columns)];
+        return [...$columns, ...array_map(fn(string $column) => "-{$column}", $columns)];
     }
 }

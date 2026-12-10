@@ -1,4 +1,23 @@
 $kind: http-request
-url: ""
-method: GET
+url: "{{base_url}}/products"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"sku\": \"TPG-1\",\r
+
+    \  \"name\": \"Tepung Terigu 1 kg\",\r
+
+    \  \"category_id\": 1,\r
+
+    \  \"unit\": \"pcs\",\r
+
+    \  \"purchase_price\": 11000,\r
+
+    \  \"selling_price\": 13000,\r
+
+    \  \"initial_stock\": 24\r
+
+    }"
 order: 7000

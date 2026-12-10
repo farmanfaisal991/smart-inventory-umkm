@@ -15,6 +15,7 @@ use App\Support\CurrentBusiness;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -22,14 +23,15 @@ use Illuminate\Validation\ValidationException;
  * Produk milik bisnis aktif.
  *
  * Query otomatis dibatasi ke bisnis aktif (BelongsToBusiness). Produk bisnis lain
- * dan produk yang diarsipkan menghasilkan 404 melalui route model binding.
+ * dan produk yang diarsipkan menghasilkan 404 melalui route model binding,
+ * kecuali route pemulihan yang memakai withTrashed().
  */
 class ProductController extends Controller
 {
     /**
      * GET /api/v1/products
      *
-     * Filter: search (nama/SKU), category_id, status (active|inactive),
+     * Filter: search (nama/SKU), category_id, status (active|inactive|archived),
      * stock_status (available|low|out). Urutan: sort=kolom atau sort=-kolom (menurun).
      */
     public function index(ProductIndexRequest $request): AnonymousResourceCollection
@@ -46,7 +48,11 @@ class ProductController extends Controller
         }
 
         if ($filters->filled('status')) {
-            $query->where('is_active', $filters->input('status') === 'active');
+            match ($filters->input('status')) {
+                'active' => $query->where('is_active', true),
+                'inactive' => $query->where('is_active', false),
+                'archived' => $query->onlyTrashed(),
+            };
         }
 
         if ($filters->filled('stock_status')) {
@@ -72,8 +78,7 @@ class ProductController extends Controller
      */
     public function store(ProductRequest $request, StockService $stockService): JsonResponse
     {
-        $data = $request->safe()->except('initial_stock');
-        $data['minimum_stock'] ??= app(CurrentBusiness::class)->business()->default_minimum_stock;
+        $data = $this->productData($request);
         $initialStock = $request->safe()->input('initial_stock');
 
         try {
@@ -105,5 +110,99 @@ class ProductController extends Controller
     public function show(Product $product): ProductResource
     {
         return new ProductResource($product->load('category'));
+    }
+
+    /**
+     * PUT /api/v1/products/{product}
+     *
+     * Stok tidak dapat diubah di sini: current_stock tidak ada di rules dan tidak fillable.
+     * Perubahan stok hanya melalui transaksi stok yang tercatat.
+     */
+    public function update(ProductRequest $request, Product $product): JsonResponse
+    {
+        $original = $product->getOriginal();
+
+        try {
+            $product->update($this->productData($request));
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages(['sku' => ProductRequest::SKU_TAKEN_MESSAGE]);
+        }
+
+        $changed = array_keys(Arr::except($product->getChanges(), 'updated_at'));
+
+        if ($changed !== []) {
+            ActivityLogger::log('product.updated', "Mengubah produk {$product->name}", $product, [
+                'before' => Arr::only($original, $changed),
+                'after' => $product->only($changed),
+            ]);
+        }
+
+        return response()->json([
+            'message' => 'Produk berhasil diperbarui.',
+            'data' => new ProductResource($product->load('category')),
+        ]);
+    }
+
+    /**
+     * DELETE /api/v1/products/{product}
+     *
+     * Mengarsipkan produk (soft delete); riwayat stok tetap utuh. Produk yang masih
+     * memiliki stok ditolak agar nilai persediaan tidak hilang tanpa pencatatan.
+     */
+    public function destroy(Product $product): JsonResponse
+    {
+        return DB::transaction(function () use ($product) {
+            // Kunci baris agar stok tidak berubah di antara pengecekan dan pengarsipan.
+            $locked = Product::query()->lockForUpdate()->findOrFail($product->id);
+
+            if ((float) $locked->current_stock > 0) {
+                return response()->json([
+                    'message' => "Produk masih memiliki stok {$locked->formattedStock()}. "
+                        .'Kosongkan stok melalui stok keluar atau stock opname sebelum mengarsipkan.',
+                ], 422);
+            }
+
+            $locked->delete();
+
+            ActivityLogger::log('product.archived', "Mengarsipkan produk {$locked->name}", $locked);
+
+            return response()->json([
+                'message' => 'Produk berhasil diarsipkan.',
+            ]);
+        });
+    }
+
+    /**
+     * POST /api/v1/products/{product}/restore
+     *
+     * Mengembalikan produk dari arsip. Route memakai withTrashed() agar produk arsip ditemukan.
+     */
+    public function restore(Product $product): JsonResponse
+    {
+        if (! $product->trashed()) {
+            return response()->json([
+                'message' => 'Produk ini tidak sedang diarsipkan.',
+            ], 422);
+        }
+
+        $product->restore();
+
+        ActivityLogger::log('product.restored', "Memulihkan produk {$product->name}", $product);
+
+        return response()->json([
+            'message' => 'Produk berhasil dipulihkan.',
+            'data' => new ProductResource($product->load('category')),
+        ]);
+    }
+
+    /**
+     * Data produk dari form. Stok minimum yang kosong memakai pengaturan default bisnis.
+     */
+    private function productData(ProductRequest $request): array
+    {
+        $data = $request->safe()->except('initial_stock');
+        $data['minimum_stock'] ??= app(CurrentBusiness::class)->business()->default_minimum_stock;
+
+        return $data;
     }
 }

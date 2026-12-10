@@ -20,8 +20,16 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * current_stock hanya diubah oleh StockService bersamaan dengan pencatatan stock_movements.
  */
 #[Fillable([
-    'category_id', 'sku', 'name', 'description', 'unit',
-    'purchase_price', 'selling_price', 'minimum_stock', 'image_path', 'is_active',
+    'category_id',
+    'sku',
+    'name',
+    'description',
+    'unit',
+    'purchase_price',
+    'selling_price',
+    'minimum_stock',
+    'image_path',
+    'is_active',
 ])]
 class Product extends Model
 {
@@ -65,6 +73,15 @@ class Product extends Model
             $current <= (float) $this->minimum_stock => StockStatus::Low,
             default => StockStatus::Available,
         };
+    }
+    /**
+     * Stok saat ini dalam format Indonesia beserta satuannya, mis. "12,5 kg" atau "1.250 pcs".
+     */
+    public function formattedStock(): string
+    {
+        $number = number_format((float) $this->current_stock, 2, ',', '.');
+
+        return rtrim(rtrim($number, '0'), ',') . ' ' . $this->unit;
     }
 
     /**

@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{base_url}}/products/13"
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \  \"sku\": \"TPG-1\",\r
+
+    \  \"name\": \"Tepung Terigu Protein Sedang 1 kg\",\r
+
+    \  \"unit\": \"pcs\",\r
+
+    \  \"purchase_price\": 11500,\r
+
+    \  \"minimum_stock\": 10,\r
+
+    \  \"current_stock\": 999\r
+
+    }\r\n"
+order: 8000
