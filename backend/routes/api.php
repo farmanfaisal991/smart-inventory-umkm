@@ -45,6 +45,14 @@ Route::prefix('v1')->group(function () {
                 Route::get('/products', [ProductController::class, 'index']);
                 Route::get('/products/{product}', [ProductController::class, 'show']);
             });
+            Route::middleware('can:products.view')->group(function () {
+                Route::get('/products', [ProductController::class, 'index']);
+                Route::get('/products/{product}', [ProductController::class, 'show']);
+            });
+
+            Route::middleware('can:products.manage')->group(function () {
+                Route::post('/products', [ProductController::class, 'store']);
+            });
         });
     });
 });

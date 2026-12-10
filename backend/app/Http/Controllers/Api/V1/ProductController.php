@@ -2,12 +2,21 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\MovementType;
 use App\Enums\StockStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProductIndexRequest;
+use App\Http\Requests\ProductRequest;
 use App\Http\Resources\ProductResource;
 use App\Models\Product;
+use App\Services\ActivityLogger;
+use App\Services\StockService;
+use App\Support\CurrentBusiness;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Produk milik bisnis aktif.
@@ -53,6 +62,41 @@ class ProductController extends Controller
             ->withQueryString();
 
         return ProductResource::collection($products);
+    }
+
+    /**
+     * POST /api/v1/products
+     *
+     * Produk dan stok awalnya disimpan dalam satu transaksi:
+     * jika pencatatan stok gagal, produk juga batal dibuat.
+     */
+    public function store(ProductRequest $request, StockService $stockService): JsonResponse
+    {
+        $data = $request->safe()->except('initial_stock');
+        $data['minimum_stock'] ??= app(CurrentBusiness::class)->business()->default_minimum_stock;
+        $initialStock = $request->safe()->input('initial_stock');
+
+        try {
+            $product = DB::transaction(function () use ($data, $initialStock, $stockService) {
+                $product = Product::create($data);
+
+                if ($initialStock > 0) {
+                    $stockService->record($product, MovementType::Initial, $initialStock);
+                }
+
+                return $product;
+            });
+        } catch (UniqueConstraintViolationException) {
+            // SKU yang sama tersimpan oleh request lain setelah validasi request ini lolos.
+            throw ValidationException::withMessages(['sku' => ProductRequest::SKU_TAKEN_MESSAGE]);
+        }
+
+        ActivityLogger::log('product.created', "Menambahkan produk {$product->name}", $product);
+
+        return response()->json([
+            'message' => 'Produk berhasil ditambahkan.',
+            'data' => new ProductResource($product->refresh()->load('category')),
+        ], 201);
     }
 
     /**
