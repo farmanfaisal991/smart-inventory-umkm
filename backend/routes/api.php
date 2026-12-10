@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\ProductController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -38,6 +39,11 @@ Route::prefix('v1')->group(function () {
                 Route::post('/categories', [CategoryController::class, 'store']);
                 Route::put('/categories/{category}', [CategoryController::class, 'update']);
                 Route::delete('/categories/{category}', [CategoryController::class, 'destroy']);
+            });
+
+            Route::middleware('can:products.view')->group(function () {
+                Route::get('/products', [ProductController::class, 'index']);
+                Route::get('/products/{product}', [ProductController::class, 'show']);
             });
         });
     });

@@ -2,8 +2,11 @@
 
 namespace App\Models;
 
+use App\Enums\StockStatus;
 use App\Models\Concerns\BelongsToBusiness;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -48,5 +51,44 @@ class Product extends Model
     public function purchaseOrderItems(): HasMany
     {
         return $this->hasMany(PurchaseOrderItem::class);
+    }
+
+    /**
+     * Kondisi stok saat ini. Aturannya harus sama dengan scope whereStockStatus().
+     */
+    public function stockStatus(): StockStatus
+    {
+        $current = (float) $this->current_stock;
+
+        return match (true) {
+            $current <= 0 => StockStatus::Out,
+            $current <= (float) $this->minimum_stock => StockStatus::Low,
+            default => StockStatus::Available,
+        };
+    }
+
+    /**
+     * Pencarian nama atau SKU. Karakter % dan _ dicari apa adanya, bukan sebagai wildcard LIKE.
+     */
+    #[Scope]
+    protected function search(Builder $query, string $term): void
+    {
+        $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term);
+
+        $query->whereAny(['name', 'sku'], 'like', "%{$escaped}%");
+    }
+
+    /**
+     * Filter kondisi stok. Aturannya harus sama dengan stockStatus().
+     */
+    #[Scope]
+    protected function whereStockStatus(Builder $query, StockStatus $status): void
+    {
+        match ($status) {
+            StockStatus::Out => $query->where('current_stock', '<=', 0),
+            StockStatus::Low => $query->where('current_stock', '>', 0)
+                ->whereColumn('current_stock', '<=', 'minimum_stock'),
+            StockStatus::Available => $query->whereColumn('current_stock', '>', 'minimum_stock'),
+        };
     }
 }
