@@ -1,10 +1,27 @@
 import apiClient from "./client";
 
+// Awalan label cache semua data produk. Menyegarkan awalan ini
+// (invalidateQueries) ikut menyegarkan daftar dan detail produk.
 export const PRODUCTS_QUERY_KEY = ["products"];
 
-//Hasil berupa {data ,links ,meta } karena daftar produk memakai pagination
+// Label cache daftar produk untuk satu kombinasi filter dan halaman.
+export function productListKey(params) {
+  return [...PRODUCTS_QUERY_KEY, "list", params];
+}
 
+// Label cache detail satu produk.
+export function productDetailKey(id) {
+  return [...PRODUCTS_QUERY_KEY, "detail", String(id)];
+}
+
+// Hasil berupa { data, links, meta } karena daftar produk memakai pagination.
 export async function fetchProducts(params, signal) {
   const response = await apiClient.get("/products", { params, signal });
   return response.data;
+}
+
+// Hasil berupa satu objek produk.
+export async function fetchProduct(id, signal) {
+  const response = await apiClient.get(`/products/${id}`, { signal });
+  return response.data.data;
 }

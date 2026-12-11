@@ -1,17 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
-import { LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { CATEGORIES_QUERY_KEY, fetchCategories } from "../../api/categories";
 import Alert from "../../components/ui/Alert";
 import Button from "../../components/ui/Button";
+import ErrorState from "../../components/ui/ErrorState";
+import LoadingState from "../../components/ui/LoadingState";
 import Modal from "../../components/ui/Modal";
 import PageHeader from "../../components/ui/PageHeader";
 import useAuth from "../../hooks/useAuth";
-import { getErrorMessage } from "../../utils/apiErrors";
 import CategoryForm from "./CategoryForm";
 import CategoryList from "./CategoryList";
 import DeleteCategoryConfirm from "./DeleteCategoryConfirm";
 
+/**
+ * Halaman Kategori (/categories).
+ * Urutan tampilan: judul, tombol Tambah kategori, pesan berhasil, daftar kategori,
+ * serta dialog tambah/ubah dan dialog hapus.
+ */
 function CategoriesPage() {
   const { can } = useAuth();
   const canManage = can("categories.manage");
@@ -56,48 +61,39 @@ function CategoriesPage() {
 
   return (
     <>
+      {/* Judul dan deskripsi halaman */}
       <PageHeader
         title="Kategori"
         description="Kelompokkan produk agar mudah dicari dan dilaporkan."
       />
 
+      {/* Tombol Tambah kategori (owner dan admin) */}
       {canManage && (
         <div className="mb-4 sm:w-48">
           <Button onClick={() => openForm()}>Tambah kategori</Button>
         </div>
       )}
 
+      {/* Pesan berhasil setelah menyimpan atau menghapus */}
       {successMessage && (
         <div className="mb-4">
           <Alert type="success">{successMessage}</Alert>
         </div>
       )}
 
-      {categoriesQuery.isPending && (
-        <p
-          role="status"
-          className="flex items-center gap-2 text-sm text-stone-500"
-        >
-          <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />
-          Memuat kategori...
-        </p>
-      )}
+      {/* Memuat data pertama kali */}
+      {categoriesQuery.isPending && <LoadingState label="Memuat kategori..." />}
 
+      {/* Gagal memuat: pesan error dan tombol Coba lagi */}
       {categoriesQuery.isError && (
-        <div className="space-y-3">
-          <Alert type="error">{getErrorMessage(categoriesQuery.error)}</Alert>
-          <div className="sm:w-40">
-            <Button
-              variant="secondary"
-              loading={categoriesQuery.isFetching}
-              onClick={() => categoriesQuery.refetch()}
-            >
-              Coba lagi
-            </Button>
-          </div>
-        </div>
+        <ErrorState
+          error={categoriesQuery.error}
+          retrying={categoriesQuery.isFetching}
+          onRetry={() => categoriesQuery.refetch()}
+        />
       )}
 
+      {/* Daftar kategori */}
       {categoriesQuery.isSuccess && (
         <CategoryList
           categories={categoriesQuery.data}
@@ -107,6 +103,7 @@ function CategoriesPage() {
         />
       )}
 
+      {/* Dialog tambah/ubah kategori */}
       <Modal
         open={formState !== null}
         title={formState?.category ? "Ubah kategori" : "Tambah kategori"}
@@ -119,6 +116,7 @@ function CategoriesPage() {
         />
       </Modal>
 
+      {/* Dialog konfirmasi hapus kategori */}
       <Modal
         open={deleteTarget !== null}
         title="Hapus kategori"

@@ -5,7 +5,7 @@ import useAuth from "../../hooks/useAuth";
 
 const BOTTOM_NAV_CLASS = [
   "fixed inset-x-0 bottom-0 z-20 lg:hidden",
-  "border-t borde-stone-200 bg-stone-100",
+  "border-t border-stone-200 bg-stone-100",
 ].join(" ");
 
 function tabClass(isActive) {

@@ -1,14 +1,12 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { LoaderCircle } from "lucide-react";
 import { useSearchParams } from "react-router";
 import { CATEGORIES_QUERY_KEY, fetchCategories } from "../../api/categories";
-import { PRODUCTS_QUERY_KEY, fetchProducts } from "../../api/products";
-import Alert from "../../components/ui/Alert";
-import Button from "../../components/ui/Button";
+import { fetchProducts, productListKey } from "../../api/products";
+import ErrorState from "../../components/ui/ErrorState";
+import LoadingState from "../../components/ui/LoadingState";
 import PageHeader from "../../components/ui/PageHeader";
 import Pagination from "../../components/ui/Pagination";
 import useAuth from "../../hooks/useAuth";
-import { getErrorMessage } from "../../utils/apiErrors";
 import ProductFilters from "./ProductFilters";
 import ProductList from "./ProductList";
 
@@ -36,6 +34,7 @@ function buildParams(filters, page) {
   return params;
 }
 
+// Pesan saat daftar kosong, dibedakan menurut penyebabnya.
 function emptyMessage(meta, hasFilters) {
   if (meta.total > 0) {
     return "Tidak ada produk di halaman ini.";
@@ -46,6 +45,10 @@ function emptyMessage(meta, hasFilters) {
     : "Belum ada produk.";
 }
 
+/**
+ * Halaman Produk (/products).
+ * Urutan tampilan: judul, pencarian & filter, daftar produk, navigasi halaman.
+ */
 function ProductsPage() {
   const { can } = useAuth();
   const showCost = can("products.view_cost");
@@ -58,13 +61,15 @@ function ProductsPage() {
     (key) => filters[key] !== "",
   );
 
+  // Data dari server (TanStack Query): daftar produk sesuai filter dan halaman.
   const productsQuery = useQuery({
-    queryKey: [...PRODUCTS_QUERY_KEY, params],
+    queryKey: productListKey(params),
     queryFn: ({ signal }) => fetchProducts(params, signal),
     // Data sebelumnya tetap tampil selama data untuk filter/halaman baru dimuat.
     placeholderData: keepPreviousData,
   });
 
+  // Daftar kategori untuk pilihan filter (cache dipakai bersama halaman Kategori).
   const categoriesQuery = useQuery({
     queryKey: CATEGORIES_QUERY_KEY,
     queryFn: ({ signal }) => fetchCategories(signal),
@@ -114,11 +119,13 @@ function ProductsPage() {
 
   return (
     <>
+      {/* Judul dan deskripsi halaman */}
       <PageHeader
         title="Produk"
         description="Pantau stok dan harga setiap barang di toko."
       />
 
+      {/* Pencarian dan filter */}
       <ProductFilters
         filters={filters}
         categories={categoriesQuery.data ?? []}
@@ -127,31 +134,19 @@ function ProductsPage() {
         onReset={handleReset}
       />
 
-      {productsQuery.isPending && (
-        <p
-          role="status"
-          className="flex items-center gap-2 text-sm text-stone-500"
-        >
-          <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />
-          Memuat produk...
-        </p>
-      )}
+      {/* Memuat data pertama kali */}
+      {productsQuery.isPending && <LoadingState label="Memuat produk..." />}
 
+      {/* Gagal memuat: pesan error dan tombol Coba lagi */}
       {productsQuery.isError && (
-        <div className="space-y-3">
-          <Alert type="error">{getErrorMessage(productsQuery.error)}</Alert>
-          <div className="sm:w-40">
-            <Button
-              variant="secondary"
-              loading={productsQuery.isFetching}
-              onClick={() => productsQuery.refetch()}
-            >
-              Coba lagi
-            </Button>
-          </div>
-        </div>
+        <ErrorState
+          error={productsQuery.error}
+          retrying={productsQuery.isFetching}
+          onRetry={() => productsQuery.refetch()}
+        />
       )}
 
+      {/* Daftar produk dan navigasi halaman; dibuat pudar saat data baru dimuat */}
       {productsQuery.isSuccess && (
         <div
           aria-busy={productsQuery.isPlaceholderData}
@@ -162,6 +157,7 @@ function ProductsPage() {
             showCost={showCost}
             emptyMessage={emptyMessage(productsQuery.data.meta, hasFilters)}
           />
+          {/* Navigasi halaman; tidak tampil jika daftar kosong */}
           {productsQuery.data.meta.total > 0 && (
             <Pagination
               meta={productsQuery.data.meta}

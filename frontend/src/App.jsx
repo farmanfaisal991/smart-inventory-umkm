@@ -12,6 +12,7 @@ import ProtectedRoute from "./routes/ProtectedRoute";
 import MenuPage from "./pages/MenuPage";
 import CategoriesPage from "./pages/categories/CategoriesPage";
 import ProductsPage from "./pages/products/ProductsPage";
+import ProductDetailPage from "./pages/products/ProductDetailPage";
 
 // route sementara
 const UPCOMING_PAGES = [
@@ -50,6 +51,10 @@ function App() {
 
               <Route element={<PermissionRoute permission="products.view" />}>
                 <Route path="/products" element={<ProductsPage />} />
+                <Route
+                  path="/products/:productId"
+                  element={<ProductDetailPage />}
+                />
               </Route>
 
               {UPCOMING_PAGES.map(({ path, title, permission }) => (
