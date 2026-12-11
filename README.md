@@ -18,4 +18,7 @@ Aplikasi web manajemen stok multi-tenant untuk UMKM.
 - [x] Tahap 3 — Authentication dan multi-tenant
 - [x] Tahap 4 — Frontend React
 
-Dokumen perencanaan: [docs/tahap-0-analisis-perencanaan.md](docs/tahap-0-analisis-perencanaan.md)
+Dokumen perencanaan:
+
+- [docs/tahap-0-analisis-perencanaan.md](docs/tahap-0-analisis-perencanaan.md) — analisis dan perencanaan awal
+- [docs/perubahan-01-penjualan-dan-alasan-stok.md](docs/perubahan-01-penjualan-dan-alasan-stok.md) — modul Penjualan, alasan stok masuk/keluar, urutan tahap terbaru

@@ -32,7 +32,7 @@ class DemoSeeder extends Seeder
                 'address' => 'Jl. Pasar Baru No. 12, Bandung',
             ],
             'members' => [
-                ['Budi Santoso', 'owner@berkah.test', BusinessRole::Owner],
+                ['Farman Faisal', 'owner@berkah.test', BusinessRole::Owner],
                 ['Ani Lestari', 'admin@berkah.test', BusinessRole::Admin],
                 ['Dedi Kurniawan', 'staff@berkah.test', BusinessRole::Staff],
             ],

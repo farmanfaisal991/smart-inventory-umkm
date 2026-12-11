@@ -3,6 +3,7 @@
 
 > Versi dokumen: 1.0 — 30 November 2026
 > Status: **Disetujui 1 Desember 2026** — keputusan K-01 s.d. K-13 dan usulan urutan tahapan (bagian 18) diterima; dapat disesuaikan seiring pengembangan.
+> Perubahan setelah disetujui: [Perubahan 01 — Penjualan dan alasan stok](perubahan-01-penjualan-dan-alasan-stok.md) (11 Des 2026). Jika isinya berbeda, dokumen perubahan yang berlaku.
 > Diagram ditulis dalam format **Mermaid**. Diagram akan tampil sebagai gambar di GitHub, atau di VS Code dengan ekstensi *Markdown Preview Mermaid Support*. Untuk laporan/skripsi, diagram bisa digambar ulang di draw.io dengan isi yang sama.
 
 ---
@@ -1583,6 +1584,8 @@ Restore **wajib diuji** minimal sekali sebelum aplikasi dipakai data nyata (Taha
 ---
 
 ## 18. Penyesuaian Urutan Tahapan (usulan)
+
+> Diperbarui oleh [Perubahan 01](perubahan-01-penjualan-dan-alasan-stok.md#6-urutan-tahap-terbaru): Penjualan menjadi Tahap 9, tahap sesudahnya bergeser satu nomor.
 
 Usulan perubahan: **Dashboard dipindah setelah Riwayat Pergerakan Stok**, karena seluruh angka dashboard berasal dari produk, stok, dan pembelian. Jika dibuat di awal, dashboard hanya berisi angka nol atau data palsu dan harus ditulis ulang. Di Tahap 4 cukup dibuat halaman dashboard kosong (kerangka) agar layout bisa diuji.
 

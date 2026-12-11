@@ -5,6 +5,7 @@ import {
   History,
   House,
   Package,
+  ReceiptText,
   Settings,
   ShoppingCart,
   Tags,
@@ -12,7 +13,7 @@ import {
   Users,
 } from "lucide-react";
 
-//izin mengatur manu yang tamplil
+// Menu hanya tampil jika pengguna memiliki izin pada `permission`.
 const ITEMS = {
   dashboard: {
     to: "/",
@@ -55,6 +56,12 @@ const ITEMS = {
     label: "Stock Opname",
     icon: ClipboardCheck,
     permission: "opname.manage",
+  },
+  sales: {
+    to: "/sales",
+    label: "Penjualan",
+    icon: ReceiptText,
+    permission: "sales.record",
   },
   purchases: {
     to: "/purchases",
@@ -100,9 +107,9 @@ export const NAV_SECTIONS = [
     ],
   },
   {
-    id: "purchasing",
-    title: "Pembelian",
-    items: [ITEMS.purchases,ITEMS.suppliers],
+    id: "transactions",
+    title: "Transaksi",
+    items: [ITEMS.sales, ITEMS.purchases, ITEMS.suppliers],
   },
   {
     id: "store",
@@ -111,24 +118,22 @@ export const NAV_SECTIONS = [
   },
 ];
 
-//urutan menu navigasi bawah pada layar kecil
-
+// Tab navigasi bawah di layar kecil; menu lainnya dibuka lewat halaman Menu.
 export const BOTTOM_NAV_ITEMS = [
   ITEMS.dashboard,
   ITEMS.products,
+  ITEMS.sales,
   ITEMS.stock,
-  ITEMS.reports,
 ];
 
-//menu yang boleh dilihat pengguna;bagia tanpa item tidak di tampilkan
-
+// Bagian yang tidak punya menu tersisa tidak ditampilkan.
 export function getVisibleSections(can, excludedItems = []) {
-  const section = NAV_SECTIONS.map((sections) => ({
-    ...sections,
-    items: sections.items.filter(
+  const sections = NAV_SECTIONS.map((section) => ({
+    ...section,
+    items: section.items.filter(
       (item) => can(item.permission) && !excludedItems.includes(item),
     ),
   }));
-  
-  return section.filter((section) => section.items.length > 0);
+
+  return sections.filter((section) => section.items.length > 0);
 }

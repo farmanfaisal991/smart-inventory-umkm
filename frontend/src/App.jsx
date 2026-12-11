@@ -20,6 +20,7 @@ const UPCOMING_PAGES = [
   { path: "/stock", title: "Stok Masuk & Keluar", permission: "stock.record" },
   { path: "/movements", title: "Riwayat Stok", permission: "stock.record" },
   { path: "/opname", title: "Stock Opname", permission: "opname.manage" },
+  { path: "/sales", title: "Penjualan", permission: "sales.record" },
   { path: "/purchases", title: "Pembelian", permission: "purchases.manage" },
   { path: "/suppliers", title: "Supplier", permission: "suppliers.manage" },
   { path: "/users", title: "Pengguna", permission: "users.manage" },

@@ -19,6 +19,7 @@ return [
             'categories.view', 'categories.manage',
             'suppliers.manage',
             'purchases.manage', 'purchases.cancel_completed',
+            'sales.record',
             'stock.record', 'stock.reverse', 'stock.history.view_all',
             'opname.manage',
             'reports.view', 'reports.purchases',
@@ -31,6 +32,7 @@ return [
             'categories.view', 'categories.manage',
             'suppliers.manage',
             'purchases.manage',
+            'sales.record',
             'stock.record', 'stock.reverse', 'stock.history.view_all',
             'opname.manage',
             'reports.view',
@@ -40,6 +42,7 @@ return [
             'dashboard.view',
             'products.view',
             'categories.view',
+            'sales.record',
             'stock.record',
         ],
 
