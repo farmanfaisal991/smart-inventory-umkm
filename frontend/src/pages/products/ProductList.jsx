@@ -32,9 +32,13 @@ function stockText(product) {
 }
 
 // showCost: tampilkan harga beli (hanya role dengan izin products.view_cost).
-function ProductList({ products, showCost }) {
+function ProductList({
+  products,
+  showCost,
+  emptyMessage = "Belum ada produk.",
+}) {
   if (products.length === 0) {
-    return <p className={EMPTY_CLASS}>Belum ada produk.</p>;
+    return <p className={EMPTY_CLASS}>{emptyMessage}</p>;
   }
 
   return (
@@ -85,13 +89,13 @@ function ProductList({ products, showCost }) {
               <th scope="col" className={HEAD_CELL}>
                 Kategori
               </th>
-              <th scope="col" className={`${HEAD_CELL} `}>
+              <th scope="col" className={`${HEAD_CELL} text-right`}>
                 Stok
               </th>
               <th scope="col" className={HEAD_CELL}>
                 Status
               </th>
-              <th scope="col" className={`${HEAD_CELL}`}>
+              <th scope="col" className={`${HEAD_CELL} text-right`}>
                 Harga jual
               </th>
               {showCost && (
@@ -111,7 +115,7 @@ function ProductList({ products, showCost }) {
                 <td className={`${CELL} text-stone-700`}>
                   {product.category?.name ?? "-"}
                 </td>
-                <td className={`${CELL} `}>
+                <td className={`${CELL} text-right`}>
                   <p className="font-medium text-stone-900">
                     {stockText(product)}
                   </p>
@@ -119,10 +123,10 @@ function ProductList({ products, showCost }) {
                     min. {formatQuantity(product.minimum_stock)}
                   </p>
                 </td>
-                <td className={`${CELL}`}>
+                <td className={CELL}>
                   <StatusBadges product={product} />
                 </td>
-                <td className={`${CELL}  text-stone-900`}>
+                <td className={`${CELL} text-right text-stone-900`}>
                   {formatCurrency(product.selling_price)}
                 </td>
                 {showCost && (
