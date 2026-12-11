@@ -46,7 +46,10 @@ const TOGGLE_BUTTON_CLASS = [
   "hover:bg-stone-200/70 md:hidden",
 ].join(" ");
 
-// filters: nilai dari URL; onChange({ kunci: nilai }) mengubah URL.
+/**
+ * Bagian atas halaman Produk: kotak pencarian, tombol Filter (khusus HP),
+ * panel filter (kategori, status stok, status produk, urutan), dan tombol Atur ulang.
+ */
 function ProductFilters({ filters, categories, showCost, onChange, onReset }) {
   const panelId = useId();
   const [search, setSearch] = useState(filters.search);
@@ -94,7 +97,9 @@ function ProductFilters({ filters, categories, showCost, onChange, onReset }) {
 
   return (
     <div className="mb-4 space-y-3">
+      {/* Baris atas: kotak pencarian dan tombol Filter */}
       <div className="flex gap-2">
+        {/* Kotak pencarian nama/SKU dengan ikon kaca pembesar */}
         <div className="relative flex-1">
           <Search
             size={16}
@@ -113,6 +118,7 @@ function ProductFilters({ filters, categories, showCost, onChange, onReset }) {
           />
         </div>
 
+        {/* Tombol buka-tutup panel filter; hanya tampil di HP */}
         <button
           type="button"
           onClick={() => setPanelOpen((open) => !open)}
@@ -126,7 +132,10 @@ function ProductFilters({ filters, categories, showCost, onChange, onReset }) {
         </button>
       </div>
 
-      {/* Layar kecil: buka-tutup lewat tombol Filter. Layar md ke atas: selalu tampil. */}
+      {/*
+        Panel filter: kategori, status stok, status produk, dan urutan.
+        HP: buka-tutup lewat tombol Filter; layar md ke atas: selalu tampil.
+      */}
       <div
         id={panelId}
         className={`${panelOpen ? "grid" : "hidden"} gap-3 sm:grid-cols-2 md:grid md:grid-cols-4`}
@@ -161,6 +170,7 @@ function ProductFilters({ filters, categories, showCost, onChange, onReset }) {
         />
       </div>
 
+      {/* Tombol Atur ulang; tampil jika ada pencarian atau filter aktif */}
       {canReset && (
         <div className="flex justify-end">
           <button

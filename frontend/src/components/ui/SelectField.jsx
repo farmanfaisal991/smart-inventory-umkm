@@ -1,5 +1,10 @@
 import { useId } from "react";
 
+/**
+ * Dropdown berlabel untuk form dan filter.
+ * Tampilan: label di atas, kotak pilihan, dan pesan error merah di bawahnya.
+ * options: [{ value, label }]
+ */
 function SelectField({ label, options, error, ...selectProps }) {
   const id = useId();
   const errorId = `${id}-error`;
@@ -14,9 +19,12 @@ function SelectField({ label, options, error, ...selectProps }) {
 
   return (
     <div>
-      <label htmlFor="id" className="block text-sm font-medium text-stone-700">
+      {/* Label di atas kotak pilihan */}
+      <label htmlFor={id} className="block text-sm font-medium text-stone-700">
         {label}
       </label>
+
+      {/* Kotak pilihan */}
       <select
         id={id}
         aria-invalid={Boolean(error)}
@@ -30,6 +38,8 @@ function SelectField({ label, options, error, ...selectProps }) {
           </option>
         ))}
       </select>
+
+      {/* Pesan error di bawah kotak pilihan (jika ada) */}
       {error && (
         <p id={errorId} className="mt-1.5 text-sm text-red-700">
           {error}
