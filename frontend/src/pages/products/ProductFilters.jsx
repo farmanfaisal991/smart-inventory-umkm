@@ -16,6 +16,7 @@ const STATUS_OPTIONS = [
   { value: "", label: "Aktif dan nonaktif" },
   { value: "active", label: "Aktif" },
   { value: "inactive", label: "Nonaktif" },
+  { value: "archived", label: "Diarsipkan" },
 ];
 
 const SORT_OPTIONS = [

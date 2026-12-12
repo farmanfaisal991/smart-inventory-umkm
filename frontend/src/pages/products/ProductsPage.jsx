@@ -1,7 +1,8 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useLocation, useSearchParams } from "react-router";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { CATEGORIES_QUERY_KEY, fetchCategories } from "../../api/categories";
 import { fetchProducts, productListKey } from "../../api/products";
+import Alert from "../../components/ui/Alert";
 import Button from "../../components/ui/Button";
 import ErrorState from "../../components/ui/ErrorState";
 import LoadingState from "../../components/ui/LoadingState";
@@ -55,6 +56,7 @@ function ProductsPage() {
   const showCost = can("products.view_cost");
   const canManage = can("products.manage");
   const location = useLocation();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const filters = readFilters(searchParams);
@@ -63,6 +65,9 @@ function ProductsPage() {
   const hasFilters = ["search", "category_id", "stock_status", "status"].some(
     (key) => filters[key] !== "",
   );
+  const archivedView = filters.status === "archived";
+  // Pesan berhasil setelah mengarsipkan (dari halaman detail) atau memulihkan produk.
+  const notice = location.state?.notice;
 
   // Data dari server (TanStack Query): daftar produk sesuai filter dan halaman.
   const productsQuery = useQuery({
@@ -120,6 +125,15 @@ function ProductsPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  // Pesan disimpan di state riwayat seperti setelah mengarsipkan; hilang saat filter diubah.
+  function handleRestored(message) {
+    navigate(`${location.pathname}${location.search}`, {
+      replace: true,
+      state: { notice: message },
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   return (
     <>
       {/* Judul dan deskripsi halaman */}
@@ -137,6 +151,12 @@ function ProductsPage() {
           >
             Tambah produk
           </Button>
+        </div>
+      )}
+
+      {notice && (
+        <div className="mb-4">
+          <Alert type="success">{notice}</Alert>
         </div>
       )}
 
@@ -170,6 +190,9 @@ function ProductsPage() {
           <ProductList
             products={productsQuery.data.data}
             showCost={showCost}
+            archived={archivedView}
+            canRestore={canManage}
+            onRestored={handleRestored}
             emptyMessage={emptyMessage(productsQuery.data.meta, hasFilters)}
           />
           {/* Navigasi halaman; tidak tampil jika daftar kosong */}

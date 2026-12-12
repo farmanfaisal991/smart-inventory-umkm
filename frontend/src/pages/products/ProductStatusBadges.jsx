@@ -7,14 +7,20 @@ const STOCK_TONES = {
   out: "danger",
 };
 
-
-function ProductStatusBadges({ product, className = "" }) {
+// archived: produk arsip hanya diberi badge "Diarsipkan"; status stok tidak relevan.
+function ProductStatusBadges({ product, archived = false, className = "" }) {
   return (
     <div className={`flex flex-wrap gap-1 ${className}`}>
-      <Badge tone={STOCK_TONES[product.stock_status.value]}>
-        {product.stock_status.label}
-      </Badge>
-      {!product.is_active && <Badge>Nonaktif</Badge>}
+      {archived ? (
+        <Badge>Diarsipkan</Badge>
+      ) : (
+        <>
+          <Badge tone={STOCK_TONES[product.stock_status.value]}>
+            {product.stock_status.label}
+          </Badge>
+          {!product.is_active && <Badge>Nonaktif</Badge>}
+        </>
+      )}
     </div>
   );
 }

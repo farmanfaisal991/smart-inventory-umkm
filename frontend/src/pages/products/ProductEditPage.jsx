@@ -25,7 +25,6 @@ function ProductEditPage() {
   const notFound = productQuery.error?.response?.status === 404;
   const product = productQuery.data;
 
-
   function handleSaved(savedProduct, message) {
     navigate(`/products/${savedProduct.id}`, {
       replace: true,

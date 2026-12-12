@@ -4,9 +4,12 @@ import apiClient from "./client";
 // (invalidateQueries) ikut menyegarkan daftar dan detail produk.
 export const PRODUCTS_QUERY_KEY = ["products"];
 
+// Awalan label cache semua daftar produk (tanpa detail).
+export const PRODUCT_LISTS_QUERY_KEY = [...PRODUCTS_QUERY_KEY, "list"];
+
 // Label cache daftar produk untuk satu kombinasi filter dan halaman.
 export function productListKey(params) {
-  return [...PRODUCTS_QUERY_KEY, "list", params];
+  return [...PRODUCT_LISTS_QUERY_KEY, params];
 }
 
 // Label cache detail satu produk.
@@ -35,5 +38,17 @@ export async function createProduct(payload) {
 // Hasil berupa { message, data } dengan data = produk setelah diubah.
 export async function updateProduct(id, payload) {
   const response = await apiClient.put(`/products/${id}`, payload);
+  return response.data;
+}
+
+// Hasil berupa { message }. Ditolak (422) jika produk masih memiliki stok.
+export async function archiveProduct(id) {
+  const response = await apiClient.delete(`/products/${id}`);
+  return response.data;
+}
+
+// Hasil berupa { message, data } dengan data = produk yang dipulihkan.
+export async function restoreProduct(id) {
+  const response = await apiClient.post(`/products/${id}/restore`);
   return response.data;
 }

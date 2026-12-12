@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { useLocation, useParams } from "react-router";
+import { useState } from "react";
+import { useLocation, useNavigate, useParams } from "react-router";
 import { fetchProduct, productDetailKey } from "../../api/products";
 import Alert from "../../components/ui/Alert";
 import BackLink from "../../components/ui/BackLink";
@@ -7,9 +8,11 @@ import Button from "../../components/ui/Button";
 import EmptyState from "../../components/ui/EmptyState";
 import ErrorState from "../../components/ui/ErrorState";
 import LoadingState from "../../components/ui/LoadingState";
+import Modal from "../../components/ui/Modal";
 import PageHeader from "../../components/ui/PageHeader";
 import useAuth from "../../hooks/useAuth";
 import { formatCurrency, formatQuantity } from "../../utils/format";
+import ArchiveProductConfirm from "./ArchiveProductConfirm";
 import ProductStatusBadges from "./ProductStatusBadges";
 
 const SECTION_CLASS = "rounded-lg border border-stone-200 p-4";
@@ -24,8 +27,8 @@ function DetailItem({ label, children }) {
 }
 
 // showCost: tampilkan harga beli (hanya role dengan izin products.view_cost).
-// listUrl: alamat daftar asal, dibawa ke halaman ubah agar tautan kembali tetap benar.
-function ProductDetail({ product, showCost, canManage, listUrl }) {
+// actions: tombol di bawah judul (Ubah dan Arsipkan); kosong untuk staff.
+function ProductDetail({ product, showCost, actions }) {
   return (
     <>
       <PageHeader
@@ -33,17 +36,7 @@ function ProductDetail({ product, showCost, canManage, listUrl }) {
         description={`${product.sku} · ${product.category?.name ?? "Tanpa kategori"}`}
       />
 
-      {canManage && (
-        <div className="mb-4 sm:w-48">
-          <Button
-            variant="secondary"
-            to={`/products/${product.id}/edit`}
-            state={{ from: listUrl }}
-          >
-            Ubah produk
-          </Button>
-        </div>
-      )}
+      {actions}
 
       <div className="grid gap-4 md:grid-cols-3">
         <section className={SECTION_CLASS}>
@@ -97,7 +90,9 @@ function ProductDetail({ product, showCost, canManage, listUrl }) {
 function ProductDetailPage() {
   const { productId } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
   const { can } = useAuth();
+  const [archiveOpen, setArchiveOpen] = useState(false);
 
   // Kembali ke daftar beserta filter terakhir; jika dibuka langsung, ke /products.
   const backTo = location.state?.from ?? "/products";
@@ -111,6 +106,32 @@ function ProductDetailPage() {
 
   // 404: produk tidak ada, milik toko lain, atau sudah diarsipkan.
   const notFound = productQuery.error?.response?.status === 404;
+  const product = productQuery.data;
+
+  // replace: detail produk yang sudah diarsipkan tidak tertinggal di riwayat browser.
+  function handleArchived(message) {
+    navigate(backTo, { replace: true, state: { notice: message } });
+  }
+
+  const actions = can("products.manage") && (
+    <div className="mb-4 grid grid-cols-2 gap-2 sm:flex">
+      <Button
+        variant="secondary"
+        className="sm:w-40"
+        to={`/products/${productId}/edit`}
+        state={{ from: backTo }}
+      >
+        Ubah produk
+      </Button>
+      <Button
+        variant="secondary"
+        className="sm:w-40"
+        onClick={() => setArchiveOpen(true)}
+      >
+        Arsipkan
+      </Button>
+    </div>
+  );
 
   return (
     <>
@@ -139,11 +160,24 @@ function ProductDetailPage() {
 
       {productQuery.isSuccess && (
         <ProductDetail
-          product={productQuery.data}
+          product={product}
           showCost={can("products.view_cost")}
-          canManage={can("products.manage")}
-          listUrl={backTo}
+          actions={actions}
         />
+      )}
+
+      {product && (
+        <Modal
+          open={archiveOpen}
+          title="Arsipkan produk"
+          onClose={() => setArchiveOpen(false)}
+        >
+          <ArchiveProductConfirm
+            product={product}
+            onCancel={() => setArchiveOpen(false)}
+            onArchived={handleArchived}
+          />
+        </Modal>
       )}
     </>
   );
