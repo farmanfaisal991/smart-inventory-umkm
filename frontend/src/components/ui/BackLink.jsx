@@ -6,10 +6,11 @@ const LINK_CLASS = [
   "text-stone-600 hover:text-stone-900",
 ].join(" ");
 
-function BackLink({ to, children }) {
+// linkProps diteruskan ke Link, mis. to, state, dan replace.
+function BackLink({ children, ...linkProps }) {
   return (
     <div className="mb-4">
-      <Link to={to} className={LINK_CLASS}>
+      <Link {...linkProps} className={LINK_CLASS}>
         <ArrowLeft size={16} aria-hidden="true" />
         {children}
       </Link>

@@ -14,6 +14,7 @@ import CategoriesPage from "./pages/categories/CategoriesPage";
 import ProductsPage from "./pages/products/ProductsPage";
 import ProductDetailPage from "./pages/products/ProductDetailPage";
 import ProductCreatePage from "./pages/products/ProductCreatePage";
+import ProductEditPage from "./pages/products/ProductEditPage";
 
 // route sementara
 const UPCOMING_PAGES = [
@@ -58,9 +59,13 @@ function App() {
                   element={<ProductDetailPage />}
                 />
               </Route>
-              
+
               <Route element={<PermissionRoute permission="products.manage" />}>
                 <Route path="/products/new" element={<ProductCreatePage />} />
+                <Route
+                  path="/products/:productId/edit"
+                  element={<ProductEditPage />}
+                />
               </Route>
 
               {UPCOMING_PAGES.map(({ path, title, permission }) => (

@@ -5,6 +5,7 @@ import {
   createProduct,
   PRODUCTS_QUERY_KEY,
   productDetailKey,
+  updateProduct,
 } from "../../api/products";
 import Alert from "../../components/ui/Alert";
 import Button from "../../components/ui/Button";
@@ -15,18 +16,18 @@ import useAuth from "../../hooks/useAuth";
 import { getErrorMessage, getFieldErrors } from "../../utils/apiErrors";
 import { formatQuantity, parseNumberInput } from "../../utils/format";
 
-// Urutan kunci = urutan kolom di layar; dipakai untuk fokus ke kolom salah yang paling atas.
-const EMPTY_FORM = {
-  name: "",
-  sku: "",
-  unit: "",
-  category_id: "",
-  description: "",
-  purchase_price: "",
-  selling_price: "",
-  initial_stock: "",
-  minimum_stock: "",
-};
+// Urutan kolom di layar; dipakai untuk fokus ke kolom salah yang paling atas.
+const FIELD_ORDER = [
+  "name",
+  "sku",
+  "unit",
+  "category_id",
+  "description",
+  "purchase_price",
+  "selling_price",
+  "initial_stock",
+  "minimum_stock",
+];
 
 const NUMBER_FIELDS = [
   "purchase_price",
@@ -50,6 +51,27 @@ const UNIT_SUGGESTIONS = [
 
 const SECTION_CLASS = "space-y-4 rounded-lg border border-stone-200 p-4";
 const SECTION_TITLE_CLASS = "text-sm font-medium text-stone-900";
+
+// Angka dari API ("15000.00") ditulis dengan format Indonesia ("15.000").
+function toInputNumber(value) {
+  return value === null || value === undefined ? "" : formatQuantity(value);
+}
+
+// product bernilai null untuk tambah, berisi data produk untuk ubah.
+function initialForm(product) {
+  return {
+    name: product?.name ?? "",
+    sku: product?.sku ?? "",
+    unit: product?.unit ?? "",
+    category_id: product?.category ? String(product.category.id) : "",
+    description: product?.description ?? "",
+    purchase_price: toInputNumber(product?.purchase_price),
+    selling_price: toInputNumber(product?.selling_price),
+    initial_stock: "",
+    minimum_stock: toInputNumber(product?.minimum_stock),
+    is_active: product?.is_active ?? true,
+  };
+}
 
 function validate(form) {
   const errors = {};
@@ -83,8 +105,9 @@ function validate(form) {
 }
 
 // Angka dikirim sebagai teks ("12.5") agar presisinya tidak berubah; kolom opsional yang kosong menjadi null.
-function toPayload(form) {
-  return {
+// Stok awal hanya dikirim saat tambah, status aktif hanya saat ubah.
+function toPayload(form, isEdit) {
+  const payload = {
     name: form.name.trim(),
     sku: form.sku.trim().toUpperCase(),
     unit: form.unit.trim(),
@@ -92,9 +115,16 @@ function toPayload(form) {
     description: form.description.trim() || null,
     purchase_price: parseNumberInput(form.purchase_price),
     selling_price: parseNumberInput(form.selling_price) || null,
-    initial_stock: parseNumberInput(form.initial_stock) || null,
     minimum_stock: parseNumberInput(form.minimum_stock) || null,
   };
+
+  if (isEdit) {
+    payload.is_active = form.is_active;
+  } else {
+    payload.initial_stock = parseNumberInput(form.initial_stock) || null;
+  }
+
+  return payload;
 }
 
 // Dirapikan saat pindah kolom agar pengguna melihat nilai yang akan disimpan.
@@ -111,12 +141,13 @@ function tidyValue(name, value) {
   return value;
 }
 
-function ProductForm({ onCancel, onSaved }) {
+function ProductForm({ product = null, onCancel, onSaved }) {
+  const isEdit = product !== null;
   const queryClient = useQueryClient();
   const { business } = useAuth();
   const formRef = useRef(null);
   const unitListId = useId();
-  const [form, setForm] = useState(EMPTY_FORM);
+  const [form, setForm] = useState(() => initialForm(product));
   const [fieldErrors, setFieldErrors] = useState({});
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -135,15 +166,16 @@ function ProductForm({ onCancel, onSaved }) {
 
   // Di HP, kolom yang salah bisa berada di luar layar; fokus membuatnya terlihat.
   function focusFirstError(errors) {
-    const firstField = Object.keys(EMPTY_FORM).find((field) => errors[field]);
+    const firstField = FIELD_ORDER.find((field) => errors[field]);
 
     if (firstField) {
       formRef.current?.elements.namedItem(firstField)?.focus();
     }
   }
 
-  const createMutation = useMutation({
-    mutationFn: createProduct,
+  const saveMutation = useMutation({
+    mutationFn: (payload) =>
+      isEdit ? updateProduct(product.id, payload) : createProduct(payload),
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: PRODUCTS_QUERY_KEY });
       // Halaman detail langsung tampil tanpa memuat ulang dari server.
@@ -163,8 +195,11 @@ function ProductForm({ onCancel, onSaved }) {
   });
 
   function handleChange(event) {
-    const { name, value } = event.target;
-    setForm((current) => ({ ...current, [name]: value }));
+    const { name, type, value, checked } = event.target;
+    setForm((current) => ({
+      ...current,
+      [name]: type === "checkbox" ? checked : value,
+    }));
     setFieldErrors((current) => ({ ...current, [name]: undefined }));
   }
 
@@ -185,7 +220,7 @@ function ProductForm({ onCancel, onSaved }) {
       return;
     }
 
-    createMutation.mutate(toPayload(form));
+    saveMutation.mutate(toPayload(form, isEdit));
   }
 
   const unit = form.unit.trim();
@@ -295,14 +330,29 @@ function ProductForm({ onCancel, onSaved }) {
         <h2 className={SECTION_TITLE_CLASS}>Stok</h2>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField
-            label={`Stok awal (${unitPrefix}opsional)`}
-            name="initial_stock"
-            value={form.initial_stock}
-            error={fieldErrors.initial_stock}
-            hint="Setelah disimpan, stok hanya berubah lewat menu Stok."
-            {...numberProps}
-          />
+          {/* Saat ubah, stok hanya ditampilkan: perubahan stok wajib lewat menu Stok agar tercatat. */}
+          {isEdit ? (
+            <div>
+              <p className="text-sm font-medium text-stone-700">
+                Stok saat ini
+              </p>
+              <p className="mt-1.5 py-2.5 text-base text-stone-900">
+                {formatQuantity(product.current_stock)} {product.unit}
+              </p>
+              <p className="mt-1.5 text-sm text-stone-500">
+                Diubah lewat menu Stok agar tercatat di riwayat.
+              </p>
+            </div>
+          ) : (
+            <TextField
+              label={`Stok awal (${unitPrefix}opsional)`}
+              name="initial_stock"
+              value={form.initial_stock}
+              error={fieldErrors.initial_stock}
+              hint="Setelah disimpan, stok hanya berubah lewat menu Stok."
+              {...numberProps}
+            />
+          )}
           <TextField
             label={`Stok minimum (${unitPrefix}opsional)`}
             name="minimum_stock"
@@ -314,6 +364,31 @@ function ProductForm({ onCancel, onSaved }) {
         </div>
       </section>
 
+      {isEdit && (
+        <section className={SECTION_CLASS}>
+          <h2 className={SECTION_TITLE_CLASS}>Status</h2>
+
+          <label className="flex items-start gap-3">
+            <input
+              type="checkbox"
+              name="is_active"
+              checked={form.is_active}
+              onChange={handleChange}
+              className="mt-0.5 size-4 accent-stone-900"
+            />
+            <span className="text-sm">
+              <span className="block font-medium text-stone-700">
+                Produk aktif
+              </span>
+              <span className="mt-0.5 block text-stone-500">
+                Produk nonaktif tetap tersimpan, tetapi tidak dapat dipilih pada
+                transaksi baru.
+              </span>
+            </span>
+          </label>
+        </section>
+      )}
+
       <Alert type="error">{errorMessage}</Alert>
 
       <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
@@ -321,14 +396,14 @@ function ProductForm({ onCancel, onSaved }) {
           variant="secondary"
           className="sm:w-32"
           onClick={onCancel}
-          disabled={createMutation.isPending}
+          disabled={saveMutation.isPending}
         >
           Batal
         </Button>
         <Button
           type="submit"
           className="sm:w-32"
-          loading={createMutation.isPending}
+          loading={saveMutation.isPending}
         >
           Simpan
         </Button>

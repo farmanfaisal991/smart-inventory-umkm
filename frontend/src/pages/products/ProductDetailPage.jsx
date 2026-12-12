@@ -3,17 +3,14 @@ import { useLocation, useParams } from "react-router";
 import { fetchProduct, productDetailKey } from "../../api/products";
 import Alert from "../../components/ui/Alert";
 import BackLink from "../../components/ui/BackLink";
+import Button from "../../components/ui/Button";
+import EmptyState from "../../components/ui/EmptyState";
 import ErrorState from "../../components/ui/ErrorState";
 import LoadingState from "../../components/ui/LoadingState";
 import PageHeader from "../../components/ui/PageHeader";
 import useAuth from "../../hooks/useAuth";
 import { formatCurrency, formatQuantity } from "../../utils/format";
 import ProductStatusBadges from "./ProductStatusBadges";
-
-const NOT_FOUND_CLASS = [
-  "rounded-lg border border-dashed border-stone-300",
-  "px-4 py-8 text-sm text-stone-500",
-].join(" ");
 
 const SECTION_CLASS = "rounded-lg border border-stone-200 p-4";
 
@@ -27,13 +24,26 @@ function DetailItem({ label, children }) {
 }
 
 // showCost: tampilkan harga beli (hanya role dengan izin products.view_cost).
-function ProductDetail({ product, showCost }) {
+// listUrl: alamat daftar asal, dibawa ke halaman ubah agar tautan kembali tetap benar.
+function ProductDetail({ product, showCost, canManage, listUrl }) {
   return (
     <>
       <PageHeader
         title={product.name}
         description={`${product.sku} · ${product.category?.name ?? "Tanpa kategori"}`}
       />
+
+      {canManage && (
+        <div className="mb-4 sm:w-48">
+          <Button
+            variant="secondary"
+            to={`/products/${product.id}/edit`}
+            state={{ from: listUrl }}
+          >
+            Ubah produk
+          </Button>
+        </div>
+      )}
 
       <div className="grid gap-4 md:grid-cols-3">
         <section className={SECTION_CLASS}>
@@ -115,9 +125,7 @@ function ProductDetailPage() {
       {productQuery.isPending && <LoadingState label="Memuat produk..." />}
 
       {notFound && (
-        <p className={NOT_FOUND_CLASS}>
-          Produk tidak ditemukan atau sudah diarsipkan.
-        </p>
+        <EmptyState>Produk tidak ditemukan atau sudah diarsipkan.</EmptyState>
       )}
 
       {/* Gagal karena sebab lain, mis. server tidak terjangkau */}
@@ -133,6 +141,8 @@ function ProductDetailPage() {
         <ProductDetail
           product={productQuery.data}
           showCost={can("products.view_cost")}
+          canManage={can("products.manage")}
+          listUrl={backTo}
         />
       )}
     </>

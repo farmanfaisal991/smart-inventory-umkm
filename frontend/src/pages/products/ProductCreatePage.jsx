@@ -9,7 +9,8 @@ function ProductCreatePage() {
   // Daftar produk (beserta filternya) tempat pengguna menekan Tambah produk.
   const backTo = location.state?.from ?? "/products";
 
-  // replace: tombol Back di halaman detail kembali ke daftar, bukan ke form yang sudah tersimpan.
+  // replace: form diganti halaman tujuan di riwayat browser,
+  // sehingga tombol Back (termasuk di HP) tidak membuka form lagi.
   function handleSaved(product, message) {
     navigate(`/products/${product.id}`, {
       replace: true,
@@ -17,14 +18,20 @@ function ProductCreatePage() {
     });
   }
 
+  function handleCancel() {
+    navigate(backTo, { replace: true });
+  }
+
   return (
     <>
-      <BackLink to={backTo}>Daftar produk</BackLink>
+      <BackLink to={backTo} replace>
+        Daftar produk
+      </BackLink>
       <PageHeader
         title="Tambah produk"
         description="Stok awal yang diisi akan tercatat di riwayat stok."
       />
-      <ProductForm onCancel={() => navigate(backTo)} onSaved={handleSaved} />
+      <ProductForm onCancel={handleCancel} onSaved={handleSaved} />
     </>
   );
 }

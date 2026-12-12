@@ -31,3 +31,9 @@ export async function createProduct(payload) {
   const response = await apiClient.post("/products", payload);
   return response.data;
 }
+
+// Hasil berupa { message, data } dengan data = produk setelah diubah.
+export async function updateProduct(id, payload) {
+  const response = await apiClient.put(`/products/${id}`, payload);
+  return response.data;
+}
