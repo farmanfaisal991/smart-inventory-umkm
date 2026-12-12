@@ -1,3 +1,5 @@
+import { Link } from "react-router";
+
 const VARIANTS = {
   primary: "bg-stone-900 text-stone-50 hover:bg-stone-700",
   secondary: "border border-stone-300 text-stone-800 hover:bg-stone-200/70",
@@ -11,6 +13,7 @@ function Button({
   disabled = false,
   type = "button",
   className = "",
+  to,
   ...props
 }) {
   const buttonClass = [
@@ -22,6 +25,15 @@ function Button({
     VARIANTS[variant],
     className,
   ].join(" ");
+
+  // Dengan `to`, tombol menjadi tautan ke halaman lain dengan tampilan yang sama.
+  if (to) {
+    return (
+      <Link {...props} to={to} className={buttonClass}>
+        {children}
+      </Link>
+    );
+  }
 
   return (
     <button

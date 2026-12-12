@@ -1,8 +1,10 @@
 import { useId } from "react";
 
-function TextField({ label, error, endAdornment, ...inputProps }) {
+function TextField({ label, error, hint, endAdornment, ...inputProps }) {
   const id = useId();
-  const errorId = `${id}-error`;
+  const messageId = `${id}-message`;
+  // Pesan error menggantikan teks bantuan selama isian masih salah.
+  const message = error || hint;
 
   const inputClass = [
     "block w-full rounded-md border bg-white px-3 py-2.5",
@@ -16,10 +18,7 @@ function TextField({ label, error, endAdornment, ...inputProps }) {
 
   return (
     <div>
-      <label
-        htmlFor={id}
-        className="block text-sm font-medium text-stone-700"
-      >
+      <label htmlFor={id} className="block text-sm font-medium text-stone-700">
         {label}
       </label>
 
@@ -27,7 +26,7 @@ function TextField({ label, error, endAdornment, ...inputProps }) {
         <input
           id={id}
           aria-invalid={Boolean(error)}
-          aria-describedby={error ? errorId : undefined}
+          aria-describedby={message ? messageId : undefined}
           className={inputClass}
           {...inputProps}
         />
@@ -38,9 +37,12 @@ function TextField({ label, error, endAdornment, ...inputProps }) {
         )}
       </div>
 
-      {error && (
-        <p id={errorId} className="mt-1.5 text-sm text-red-700">
-          {error}
+      {message && (
+        <p
+          id={messageId}
+          className={`mt-1.5 text-sm ${error ? "text-red-700" : "text-stone-500"}`}
+        >
+          {message}
         </p>
       )}
     </div>

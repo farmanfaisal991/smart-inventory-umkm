@@ -25,3 +25,9 @@ export async function fetchProduct(id, signal) {
   const response = await apiClient.get(`/products/${id}`, { signal });
   return response.data.data;
 }
+
+// Hasil berupa { message, data } dengan data = produk yang baru dibuat.
+export async function createProduct(payload) {
+  const response = await apiClient.post("/products", payload);
+  return response.data;
+}

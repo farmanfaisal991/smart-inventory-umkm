@@ -1,7 +1,8 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useSearchParams } from "react-router";
+import { useLocation, useSearchParams } from "react-router";
 import { CATEGORIES_QUERY_KEY, fetchCategories } from "../../api/categories";
 import { fetchProducts, productListKey } from "../../api/products";
+import Button from "../../components/ui/Button";
 import ErrorState from "../../components/ui/ErrorState";
 import LoadingState from "../../components/ui/LoadingState";
 import PageHeader from "../../components/ui/PageHeader";
@@ -52,6 +53,8 @@ function emptyMessage(meta, hasFilters) {
 function ProductsPage() {
   const { can } = useAuth();
   const showCost = can("products.view_cost");
+  const canManage = can("products.manage");
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const filters = readFilters(searchParams);
@@ -124,6 +127,18 @@ function ProductsPage() {
         title="Produk"
         description="Pantau stok dan harga setiap barang di toko."
       />
+
+      {/* Hanya owner dan admin (izin products.manage) */}
+      {canManage && (
+        <div className="mb-4 sm:w-48">
+          <Button
+            to="/products/new"
+            state={{ from: `${location.pathname}${location.search}` }}
+          >
+            Tambah produk
+          </Button>
+        </div>
+      )}
 
       {/* Pencarian dan filter */}
       <ProductFilters

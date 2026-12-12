@@ -22,3 +22,34 @@ export function formatCurrency(value) {
 export function formatQuantity(value) {
   return quantityFormatter.format(Number(value));
 }
+
+// Titik/koma yang diikuti tepat 3 angka dianggap pemisah ribuan karena desimal maksimal 2 angka.
+
+export function parseNumberInput(text) {
+  const cleaned = text.replace(/rp|\s/gi, "").replace(/[.,]$/, "");
+
+  if (cleaned === "") {
+    return "";
+  }
+
+  if (!/^\d+([.,]\d+)*$/.test(cleaned)) {
+    return null;
+  }
+
+  const groups = cleaned.split(/[.,]/);
+  const decimals =
+    groups.length > 1 && groups.at(-1).length <= 2 ? groups.pop() : "";
+  const [first, ...thousands] = groups;
+  const validThousands =
+    thousands.length === 0 ||
+    (first.length <= 3 &&
+      !first.startsWith("0") &&
+      thousands.every((group) => group.length === 3));
+
+  if (!validThousands) {
+    return null;
+  }
+
+  const integer = groups.join("");
+  return decimals ? `${integer}.${decimals}` : integer;
+}
