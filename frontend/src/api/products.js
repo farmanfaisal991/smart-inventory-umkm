@@ -52,3 +52,18 @@ export async function restoreProduct(id) {
   const response = await apiClient.post(`/products/${id}/restore`);
   return response.data;
 }
+
+// Hasil berupa { message, data } dengan data = produk dengan gambar barunya.
+export async function uploadProductImage(id, file) {
+  const formData = new FormData();
+  formData.append("image", file);
+
+  const response = await apiClient.post(`/products/${id}/image`, formData);
+  return response.data;
+}
+
+// Hasil berupa { message, data } dengan data = produk tanpa gambar.
+export async function deleteProductImage(id) {
+  const response = await apiClient.delete(`/products/${id}/image`);
+  return response.data;
+}

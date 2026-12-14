@@ -13,6 +13,7 @@ import PageHeader from "../../components/ui/PageHeader";
 import useAuth from "../../hooks/useAuth";
 import { formatCurrency, formatQuantity } from "../../utils/format";
 import ArchiveProductConfirm from "./ArchiveProductConfirm";
+import ProductImageCard from "./ProductImageCard";
 import ProductStatusBadges from "./ProductStatusBadges";
 
 const SECTION_CLASS = "rounded-lg border border-stone-200 p-4";
@@ -27,8 +28,9 @@ function DetailItem({ label, children }) {
 }
 
 // showCost: tampilkan harga beli (hanya role dengan izin products.view_cost).
+// canManage: tampilkan tombol kelola gambar (izin products.manage).
 // actions: tombol di bawah judul (Ubah dan Arsipkan); kosong untuk staff.
-function ProductDetail({ product, showCost, actions }) {
+function ProductDetail({ product, showCost, canManage, actions }) {
   return (
     <>
       <PageHeader
@@ -39,21 +41,27 @@ function ProductDetail({ product, showCost, actions }) {
       {actions}
 
       <div className="grid gap-4 md:grid-cols-3">
-        <section className={SECTION_CLASS}>
-          <h2 className="text-sm text-stone-500">Stok saat ini</h2>
-          <p className="mt-1 text-2xl font-semibold tracking-tight text-stone-900">
-            {formatQuantity(product.current_stock)}{" "}
-            <span className="text-base font-medium text-stone-500">
-              {product.unit}
-            </span>
-          </p>
-          <p className="mt-1 text-sm text-stone-500">
-            Stok minimum {formatQuantity(product.minimum_stock)} {product.unit}
-          </p>
-          <ProductStatusBadges product={product} className="mt-3" />
-        </section>
+        {/* Kolom kiri: gambar dan stok; kolom kanan (desktop): rincian */}
+        <div className="space-y-4">
+          <ProductImageCard product={product} canManage={canManage} />
 
-        <section className={`${SECTION_CLASS} md:col-span-2`}>
+          <section className={SECTION_CLASS}>
+            <h2 className="text-sm text-stone-500">Stok saat ini</h2>
+            <p className="mt-1 text-2xl font-semibold tracking-tight text-stone-900">
+              {formatQuantity(product.current_stock)}{" "}
+              <span className="text-base font-medium text-stone-500">
+                {product.unit}
+              </span>
+            </p>
+            <p className="mt-1 text-sm text-stone-500">
+              Stok minimum {formatQuantity(product.minimum_stock)}{" "}
+              {product.unit}
+            </p>
+            <ProductStatusBadges product={product} className="mt-3" />
+          </section>
+        </div>
+
+        <section className={`${SECTION_CLASS} md:col-span-2 md:self-start`}>
           <h2 className="text-sm text-stone-500">Rincian</h2>
           <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
             <DetailItem label="Kategori">
@@ -162,6 +170,7 @@ function ProductDetailPage() {
         <ProductDetail
           product={product}
           showCost={can("products.view_cost")}
+          canManage={can("products.manage")}
           actions={actions}
         />
       )}
