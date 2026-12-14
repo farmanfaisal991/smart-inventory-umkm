@@ -3,19 +3,7 @@ url: "{{base_url}}/auth/register"
 method: POST
 body:
   type: json
-  content: "{\r
-
-    \    \"name\": \"Faisal\",\r
-
-    \    \"email\": \"faisal@tokoku.test\",\r
-
-    \    \"password\": \"rahasia123\",\r
-
-    \    \"password_confirmation\": \"rahasia123\",\r
-
-    \    \"business_name\": \"Toko Faisal\"\r
-
-    }"
+  content: "{}"
 scripts:
   - type: afterResponse
     code: "if (pm.response.code === 201) {\r

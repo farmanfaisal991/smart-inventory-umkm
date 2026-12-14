@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{base_url}}/products/13/image"
+method: POST
+body:
+  type: formdata
+  content:
+    - type: file
+      key: image
+      src:
+        - postman-cloud:///1f1f769b-14fa-4690-8317-a1dbeef439c5
+      description: ""
+      disabled: false
+order: 12000

@@ -1,4 +1,4 @@
 $kind: http-request
-url: ""
-method: GET
+url: "{{base_url}}/products/5"
+method: DELETE
 order: 9000
