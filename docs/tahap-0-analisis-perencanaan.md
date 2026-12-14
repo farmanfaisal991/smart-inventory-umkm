@@ -1164,6 +1164,7 @@ Semua di bawah prefix `/api/v1`. Semua kecuali register/login wajib token.
 | GET/POST | /products | Daftar (search, category_id, status, sort, page) / tambah | Lihat: semua |
 | GET/PUT/DELETE | /products/{id} | Detail / ubah / arsipkan | Ubah: owner, admin |
 | POST | /products/{id}/image | Unggah gambar | owner, admin |
+| DELETE | /products/{id}/image | Hapus gambar | owner, admin |
 | GET/POST | /suppliers | | owner, admin |
 | GET/PUT/DELETE | /suppliers/{id} | | owner, admin |
 | GET | /stock-movements | Riwayat (filter product_id, type, date_from, date_to, user_id) | Semua (staff: milik sendiri) |

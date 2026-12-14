@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\ProductController;
+use App\Http\Controllers\Api\V1\ProductImageController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -49,6 +50,8 @@ Route::prefix('v1')->group(function () {
             Route::middleware('can:products.manage')->group(function () {
                 Route::post('/products', [ProductController::class, 'store']);
                 Route::put('/products/{product}', [ProductController::class, 'update']);
+                Route::post('/products/{product}/image', [ProductImageController::class, 'store']);
+                Route::delete('/products/{product}/image', [ProductImageController::class, 'destroy']);
                 Route::delete('/products/{product}', [ProductController::class, 'destroy']);
 
                 // withTrashed(): produk yang diarsipkan tetap ditemukan oleh route model binding.
