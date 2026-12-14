@@ -2,10 +2,12 @@ import { Link, useLocation } from "react-router";
 import EmptyState from "../../components/ui/EmptyState";
 import { formatCurrency, formatQuantity } from "../../utils/format";
 import ProductStatusBadges from "./ProductStatusBadges";
+import ProductThumbnail from "./ProductThumbnail";
 import RestoreProductButton from "./RestoreProductButton";
 
 const HEAD_CELL = "px-4 py-3 font-medium";
 const CELL = "px-4 py-3";
+const NAME_CLASS = "line-clamp-2 font-medium text-stone-900 wrap-anywhere";
 
 function stockText(product) {
   return `${formatQuantity(product.current_stock)} ${product.unit}`;
@@ -13,39 +15,43 @@ function stockText(product) {
 
 function ProductCard({ product, archived }) {
   return (
-    <>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-stone-900">
-            {product.name}
+    <div className="flex gap-3">
+      <ProductThumbnail src={product.image_url} className="size-12" />
+
+      <div className="min-w-0 flex-1">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium text-stone-900">
+              {product.name}
+            </p>
+            <p className="mt-0.5 truncate text-xs text-stone-500">
+              {product.sku} · {product.category?.name ?? "Tanpa kategori"}
+            </p>
+          </div>
+          <ProductStatusBadges
+            product={product}
+            archived={archived}
+            className="justify-end"
+          />
+        </div>
+
+        <div className="mt-2 flex items-baseline justify-between gap-3 text-sm">
+          <p className="text-stone-600">
+            Stok{" "}
+            <span className="font-medium text-stone-900">
+              {stockText(product)}
+            </span>
+            <span className="text-stone-400">
+              {" "}
+              · min. {formatQuantity(product.minimum_stock)}
+            </span>
           </p>
-          <p className="mt-0.5 truncate text-xs text-stone-500">
-            {product.sku} · {product.category?.name ?? "Tanpa kategori"}
+          <p className="shrink-0 font-medium text-stone-900">
+            {formatCurrency(product.selling_price)}
           </p>
         </div>
-        <ProductStatusBadges
-          product={product}
-          archived={archived}
-          className="justify-end"
-        />
       </div>
-
-      <div className="mt-2 flex items-baseline justify-between gap-3 text-sm">
-        <p className="text-stone-600">
-          Stok{" "}
-          <span className="font-medium text-stone-900">
-            {stockText(product)}
-          </span>
-          <span className="text-stone-400">
-            {" "}
-            · min. {formatQuantity(product.minimum_stock)}
-          </span>
-        </p>
-        <p className="shrink-0 font-medium text-stone-900">
-          {formatCurrency(product.selling_price)}
-        </p>
-      </div>
-    </>
+    </div>
   );
 }
 
@@ -136,20 +142,33 @@ function ProductList({
             {products.map((product) => (
               <tr key={product.id}>
                 <td className={CELL}>
-                  {archived ? (
-                    <p className="font-medium text-stone-900">{product.name}</p>
-                  ) : (
-                    <Link
-                      to={`/products/${product.id}`}
-                      state={{ from: listUrl }}
-                      className="font-medium text-stone-900 underline-offset-2 hover:underline"
-                    >
-                      {product.name}
-                    </Link>
-                  )}
-                  <p className="text-xs text-stone-500">{product.sku}</p>
+                  <div className="flex items-center gap-3">
+                    <ProductThumbnail
+                      src={product.image_url}
+                      className="size-10"
+                    />
+                    <div className="min-w-0">
+                      {archived ? (
+                        <p title={product.name} className={NAME_CLASS}>
+                          {product.name}
+                        </p>
+                      ) : (
+                        <Link
+                          to={`/products/${product.id}`}
+                          state={{ from: listUrl }}
+                          title={product.name}
+                          className={`${NAME_CLASS} underline-offset-2 hover:underline`}
+                        >
+                          {product.name}
+                        </Link>
+                      )}
+                      <p className="text-xs text-stone-500 wrap-anywhere">
+                        {product.sku}
+                      </p>
+                    </div>
+                  </div>
                 </td>
-                <td className={`${CELL} text-stone-700`}>
+                <td className={`${CELL} text-stone-700  wrap-anywhere`}>
                   {product.category?.name ?? "-"}
                 </td>
                 <td className={`${CELL} text-right`}>
