@@ -10,20 +10,7 @@
 @layer base {
   body {
     @apply bg-stone-100 text-stone-900 antialiased;
-  }
-}@import "tailwindcss";
-
-@theme {
-  --color-accent-50: #eef3f0;
-  --color-accent-200: #c8d7cf;
-  --color-accent-700: #3a5a4d;
-  --color-accent-800: #2f4a3f;
-}
-
-@layer base {
-  body {
-    @apply bg-stone-100 text-stone-900 antialiased;
-    /* Kata panjang tanpa spasi (mis. nama produk) dipatahkan agar tidak keluar layar. */
+    /* Kata panjang tanpa spasi bisusun kebwah agar tidak menggeser div laincls. */
     overflow-wrap: break-word;
   }
 }
