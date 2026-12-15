@@ -14,6 +14,7 @@ function Button({
   type = "button",
   className = "",
   to,
+  href,
   ...props
 }) {
   const buttonClass = [
@@ -32,6 +33,15 @@ function Button({
       <Link {...props} to={to} className={buttonClass}>
         {children}
       </Link>
+    );
+  }
+
+  // Dengan `href`, tombol menjadi tautan biasa, mis. telepon (tel:) atau situs lain.
+  if (href) {
+    return (
+      <a {...props} href={href} className={buttonClass}>
+        {children}
+      </a>
     );
   }
 
