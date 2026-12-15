@@ -21,11 +21,9 @@ use Illuminate\Support\Arr;
  */
 class SupplierController extends Controller
 {
-    /**
-     * GET /api/v1/suppliers
-     *
-     * Filter: search (nama, nama kontak, atau telepon) dan status=archived.
-     */
+    
+    //Filter: search (nama, nama kontak, atau telepon) dan status=archived.
+    
     public function index(SupplierIndexRequest $request): AnonymousResourceCollection
     {
         $filters = $request->safe();
@@ -47,10 +45,7 @@ class SupplierController extends Controller
 
         return SupplierResource::collection($suppliers);
     }
-
-    /**
-     * POST /api/v1/suppliers
-     */
+  
     public function store(SupplierRequest $request): JsonResponse
     {
         $supplier = Supplier::create($request->validated());
@@ -63,9 +58,6 @@ class SupplierController extends Controller
         ], 201);
     }
 
-    /**
-     * GET /api/v1/suppliers/{supplier}
-     */
     public function show(Supplier $supplier): SupplierResource
     {
         return new SupplierResource($supplier);
