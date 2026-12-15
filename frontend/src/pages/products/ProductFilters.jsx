@@ -1,9 +1,7 @@
-import { Search, SlidersHorizontal } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
+import { useId, useState } from "react";
+import SearchField from "../../components/ui/SearchField";
 import SelectField from "../../components/ui/SelectField";
-
-// Jeda setelah ketikan terakhir sebelum pencarian dikirim ke server.
-const SEARCH_DELAY_MS = 400;
 
 const STOCK_STATUS_OPTIONS = [
   { value: "", label: "Semua stok" },
@@ -35,12 +33,6 @@ const COST_SORT_OPTIONS = [
   { value: "-purchase_price", label: "Harga beli termahal" },
 ];
 
-const SEARCH_INPUT_CLASS = [
-  "block w-full rounded-md border border-stone-300 bg-white py-2.5 pr-3 pl-9",
-  "text-base text-stone-900 outline-none transition-colors",
-  "placeholder:text-stone-400 focus:border-stone-900 focus:ring-1 focus:ring-stone-900",
-].join(" ");
-
 const TOGGLE_BUTTON_CLASS = [
   "inline-flex shrink-0 items-center gap-1.5 rounded-md border border-stone-300",
   "px-3 text-sm font-medium text-stone-800 transition-colors",
@@ -53,12 +45,9 @@ const TOGGLE_BUTTON_CLASS = [
  */
 function ProductFilters({ filters, categories, showCost, onChange, onReset }) {
   const panelId = useId();
-  const [search, setSearch] = useState(filters.search);
   const [panelOpen, setPanelOpen] = useState(false);
-  const searchTimer = useRef(null);
-
-  // Batalkan pencarian yang tertunda saat halaman ditinggalkan.
-  useEffect(() => () => clearTimeout(searchTimer.current), []);
+  // Diganti saat Atur ulang agar kotak pencarian dibuat ulang dan pencarian tertunda batal.
+  const [searchKey, setSearchKey] = useState(0);
 
   const categoryOptions = [
     { value: "", label: "Semua kategori" },
@@ -73,26 +62,14 @@ function ProductFilters({ filters, categories, showCost, onChange, onReset }) {
   const activeFilterCount = ["category_id", "stock_status", "status", "sort"]
     .map((key) => filters[key])
     .filter(Boolean).length;
-  const canReset = search !== "" || activeFilterCount > 0;
-
-  function handleSearchChange(event) {
-    const value = event.target.value;
-    setSearch(value);
-
-    // Kirim setelah pengguna berhenti mengetik, bukan di setiap huruf.
-    clearTimeout(searchTimer.current);
-    searchTimer.current = setTimeout(() => {
-      onChange({ search: value.trim() });
-    }, SEARCH_DELAY_MS);
-  }
+  const canReset = filters.search !== "" || activeFilterCount > 0;
 
   function handleSelectChange(event) {
     onChange({ [event.target.name]: event.target.value });
   }
 
   function handleReset() {
-    clearTimeout(searchTimer.current);
-    setSearch("");
+    setSearchKey((key) => key + 1);
     onReset();
   }
 
@@ -100,24 +77,15 @@ function ProductFilters({ filters, categories, showCost, onChange, onReset }) {
     <div className="mb-4 space-y-3">
       {/* Baris atas: kotak pencarian dan tombol Filter */}
       <div className="flex gap-2">
-        {/* Kotak pencarian nama/SKU dengan ikon kaca pembesar */}
-        <div className="relative flex-1">
-          <Search
-            size={16}
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-stone-400"
-          />
-          <input
-            type="search"
-            value={search}
-            onChange={handleSearchChange}
-            placeholder="Cari nama atau SKU"
-            aria-label="Cari produk"
-            autoComplete="off"
-            enterKeyHint="search"
-            className={SEARCH_INPUT_CLASS}
-          />
-        </div>
+        {/* Kotak pencarian nama/SKU */}
+        <SearchField
+          key={searchKey}
+          value={filters.search}
+          onSearch={(search) => onChange({ search })}
+          placeholder="Cari nama atau SKU"
+          label="Cari produk"
+          className="flex-1"
+        />
 
         {/* Tombol buka-tutup panel filter; hanya tampil di HP */}
         <button

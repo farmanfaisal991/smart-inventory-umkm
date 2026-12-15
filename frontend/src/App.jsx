@@ -15,6 +15,7 @@ import ProductsPage from "./pages/products/ProductsPage";
 import ProductDetailPage from "./pages/products/ProductDetailPage";
 import ProductCreatePage from "./pages/products/ProductCreatePage";
 import ProductEditPage from "./pages/products/ProductEditPage";
+import SuppliersPage from "./pages/suppliers/SuppliersPage";
 
 // route sementara
 const UPCOMING_PAGES = [
@@ -24,7 +25,6 @@ const UPCOMING_PAGES = [
   { path: "/opname", title: "Stock Opname", permission: "opname.manage" },
   { path: "/sales", title: "Penjualan", permission: "sales.record" },
   { path: "/purchases", title: "Pembelian", permission: "purchases.manage" },
-  { path: "/suppliers", title: "Supplier", permission: "suppliers.manage" },
   { path: "/users", title: "Pengguna", permission: "users.manage" },
   {
     path: "/settings",
@@ -66,6 +66,12 @@ function App() {
                   path="/products/:productId/edit"
                   element={<ProductEditPage />}
                 />
+              </Route>
+
+              <Route
+                element={<PermissionRoute permission="suppliers.manage" />}
+              >
+                <Route path="/suppliers" element={<SuppliersPage />} />
               </Route>
 
               {UPCOMING_PAGES.map(({ path, title, permission }) => (
