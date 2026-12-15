@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\StockStatus;
 use App\Models\Concerns\BelongsToBusiness;
+use App\Support\LikePattern;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -61,9 +62,7 @@ class Product extends Model
         return $this->hasMany(PurchaseOrderItem::class);
     }
 
-    /**
-     * Kondisi stok saat ini. Aturannya harus sama dengan scope whereStockStatus().
-     */
+    //  Kondisi stok saat ini. Aturannya harus sama dengan scope whereStockStatus().
     public function stockStatus(): StockStatus
     {
         $current = (float) $this->current_stock;
@@ -74,30 +73,23 @@ class Product extends Model
             default => StockStatus::Available,
         };
     }
-    /**
-     * Stok saat ini dalam format Indonesia beserta satuannya, mis. "12,5 kg" atau "1.250 pcs".
-     */
+
+    // Stok saat ini dalam format Indonesia beserta satuannya, mis. "12,5 kg" atau "1.250 pcs".
     public function formattedStock(): string
     {
         $number = number_format((float) $this->current_stock, 2, ',', '.');
 
-        return rtrim(rtrim($number, '0'), ',') . ' ' . $this->unit;
+        return rtrim(rtrim($number, '0'), ',').' '.$this->unit;
     }
 
-    /**
-     * Pencarian nama atau SKU. Karakter % dan _ dicari apa adanya, bukan sebagai wildcard LIKE.
-     */
+    //  Pencarian nama atau SKU.
     #[Scope]
     protected function search(Builder $query, string $term): void
     {
-        $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term);
-
-        $query->whereAny(['name', 'sku'], 'like', "%{$escaped}%");
+        $query->whereAny(['name', 'sku'], 'like', LikePattern::contains($term));
     }
 
-    /**
-     * Filter kondisi stok. Aturannya harus sama dengan stockStatus().
-     */
+    //  Filter kondisi stok. Aturannya harus sama dengan stockStatus().
     #[Scope]
     protected function whereStockStatus(Builder $query, StockStatus $status): void
     {

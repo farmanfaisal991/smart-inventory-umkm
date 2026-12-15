@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\ProductImageController;
+use App\Http\Controllers\Api\V1\SupplierController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -56,6 +57,18 @@ Route::prefix('v1')->group(function () {
 
                 // withTrashed(): produk yang diarsipkan tetap ditemukan oleh route model binding.
                 Route::post('/products/{product}/restore', [ProductController::class, 'restore'])
+                    ->withTrashed();
+            });
+
+            Route::middleware('can:suppliers.manage')->group(function () {
+                Route::get('/suppliers', [SupplierController::class, 'index']);
+                Route::post('/suppliers', [SupplierController::class, 'store']);
+                Route::get('/suppliers/{supplier}', [SupplierController::class, 'show']);
+                Route::put('/suppliers/{supplier}', [SupplierController::class, 'update']);
+                Route::delete('/suppliers/{supplier}', [SupplierController::class, 'destroy']);
+
+                // withTrashed(): supplier yang diarsipkan tetap ditemukan oleh route model binding.
+                Route::post('/suppliers/{supplier}/restore', [SupplierController::class, 'restore'])
                     ->withTrashed();
             });
         });

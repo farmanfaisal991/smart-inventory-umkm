@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{base_url}}/suppliers"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"name\": \"UD Telur Makmur\",\r
+
+    \    \"contact_name\": \"Pak Darto\",\r
+
+    \    \"phone\": \"0812-3456-7890\",\r
+
+    \    \"email\": \"Telur@Makmur.test\",\r
+
+    \    \"address\": \"Jl. Peternakan No. 3, Lembang\",\r
+
+    \    \"notes\": \"Kirim Selasa dan Jumat\"\r
+
+    }"
+order: 16000

@@ -1165,8 +1165,10 @@ Semua di bawah prefix `/api/v1`. Semua kecuali register/login wajib token.
 | GET/PUT/DELETE | /products/{id} | Detail / ubah / arsipkan | Ubah: owner, admin |
 | POST | /products/{id}/image | Unggah gambar | owner, admin |
 | DELETE | /products/{id}/image | Hapus gambar | owner, admin |
-| GET/POST | /suppliers | | owner, admin |
-| GET/PUT/DELETE | /suppliers/{id} | | owner, admin |
+| POST | /products/{id}/restore | Pulihkan produk dari arsip | owner, admin |
+| GET/POST | /suppliers | Daftar (search nama/kontak/telepon, status=archived, page) / tambah | owner, admin |
+| GET/PUT/DELETE | /suppliers/{id} | Detail / ubah / arsipkan | owner, admin |
+| POST | /suppliers/{id}/restore | Pulihkan supplier dari arsip | owner, admin |
 | GET | /stock-movements | Riwayat (filter product_id, type, date_from, date_to, user_id) | Semua (staff: milik sendiri) |
 | POST | /stock-movements | Stok masuk/keluar (`type: in/out`, `idempotency_key`) | Semua |
 | POST | /stock-movements/{id}/reverse | Pembalikan | owner, admin |
@@ -1392,6 +1394,19 @@ Setiap tahap akan punya tabel hasil: **ID, skenario, langkah, hasil yang diharap
 | CAT-01 | Hapus kategori yang masih dipakai | 422 dengan pesan jumlah produk |
 | CAT-02 | Nama kategori duplikat dalam bisnis | 422 |
 
+**Supplier**
+
+| ID | Skenario | Hasil yang diharapkan |
+|---|---|---|
+| SUP-01 | Tambah supplier (owner/admin) | 201; tersimpan di bisnis aktif; log `supplier.created` |
+| SUP-02 | Nama supplier duplikat dalam bisnis (beda huruf besar/kecil, termasuk yang diarsipkan) | 422 |
+| SUP-03 | Nama supplier sama di bisnis berbeda | Berhasil |
+| SUP-04 | Nama kosong, telepon berisi huruf, atau email tidak valid | 422 |
+| SUP-05 | Cari berdasarkan nama, nama kontak, atau telepon | Hasil sesuai; `%` tidak dianggap wildcard |
+| SUP-06 | Arsipkan lalu pulihkan supplier | Hilang dari daftar aktif, muncul di `status=archived`, kembali setelah dipulihkan |
+| SUP-07 | Staff membuka atau mengubah supplier | 403 |
+| SUP-08 | User A GET/PUT/DELETE/restore supplier milik B | 404; data B tidak berubah |
+
 **Stok**
 
 | ID | Skenario | Hasil yang diharapkan |
@@ -1455,6 +1470,10 @@ Setiap tahap akan punya tabel hasil: **ID, skenario, langkah, hasil yang diharap
 - Penyimpanan file **persisten** untuk gambar produk/logo.
 - Request JSON dari frontend tidak diblokir oleh "browser check" hosting.
 - Cron job (untuk backup otomatis).
+
+**Pekerjaan aplikasi yang wajib selesai sebelum deployment** (dicatat selama pengembangan):
+
+- Thumbnail gambar produk berukuran kecil (±240 px, kolom baru `thumbnail_path`) agar daftar produk tidak mengunduh gambar ukuran penuh. Temuan Tahap 5.6c: lazy loading saja hanya sedikit menghemat kuota.
 
 ### 16.2 Hasil pemeriksaan layanan
 
