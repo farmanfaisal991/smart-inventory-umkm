@@ -9,6 +9,7 @@ import Pagination from "../../components/ui/Pagination";
 import SearchField from "../../components/ui/SearchField";
 import SelectField from "../../components/ui/SelectField";
 import SupplierList from "./SupplierList";
+import Button from "../../components/ui/Button";
 
 const STATUS_OPTIONS = [
   { value: "", label: "Aktif" },
@@ -121,6 +122,15 @@ function SuppliersPage() {
         title="Supplier"
         description="Data pemasok barang untuk dipakai saat pembelian."
       />
+
+      <div className="mb-4 sm:w-48">
+        <Button
+          to="/suppliers/new"
+          state={{ from: `${location.pathname}${location.search}` }}
+        >
+          Tambah supplier
+        </Button>
+      </div>
 
       {notice && (
         <div className="mb-4">

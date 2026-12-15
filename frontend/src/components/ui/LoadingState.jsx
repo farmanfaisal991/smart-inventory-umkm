@@ -1,6 +1,5 @@
 import { LoaderCircle } from "lucide-react";
 
-
 //  sedang memuat data: ikon berputar dan teks singkat.
 function LoadingState({ label = "Memuat data..." }) {
   return (

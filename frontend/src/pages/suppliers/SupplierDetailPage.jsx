@@ -3,6 +3,7 @@ import { Mail, MessageCircle, Phone } from "lucide-react";
 import { useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
 import { fetchSupplier, supplierDetailKey } from "../../api/suppliers";
+import Alert from "../../components/ui/Alert";
 import BackLink from "../../components/ui/BackLink";
 import Button from "../../components/ui/Button";
 import EmptyState from "../../components/ui/EmptyState";
@@ -128,6 +129,9 @@ function SupplierDetailPage() {
   // Kembali ke daftar beserta pencarian terakhir; jika dibuka langsung, ke /suppliers.
   const backTo = location.state?.from ?? "/suppliers";
 
+  // Pesan berhasil yang dikirim halaman form setelah menyimpan.
+  const notice = location.state?.notice;
+
   const supplierQuery = useQuery({
     queryKey: supplierDetailKey(supplierId),
     queryFn: ({ signal }) => fetchSupplier(supplierId, signal),
@@ -147,6 +151,14 @@ function SupplierDetailPage() {
       <Button
         variant="secondary"
         className="sm:w-40"
+        to={`/suppliers/${supplierId}/edit`}
+        state={{ from: backTo }}
+      >
+        Ubah supplier
+      </Button>
+      <Button
+        variant="secondary"
+        className="sm:w-40"
         onClick={() => setArchiveOpen(true)}
       >
         Arsipkan
@@ -157,6 +169,12 @@ function SupplierDetailPage() {
   return (
     <>
       <BackLink to={backTo}>Daftar supplier</BackLink>
+
+      {notice && (
+        <div className="mb-4">
+          <Alert type="success">{notice}</Alert>
+        </div>
+      )}
 
       {supplierQuery.isPending && <LoadingState label="Memuat supplier..." />}
 

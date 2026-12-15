@@ -18,4 +18,3 @@ export async function fetchCurrentUser(signal) {
   const response = await apiClient.get("/auth/me", { signal });
   return response.data.data;
 }
-

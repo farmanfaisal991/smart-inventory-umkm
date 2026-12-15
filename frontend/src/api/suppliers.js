@@ -31,3 +31,13 @@ export async function restoreSupplier(id) {
   const response = await apiClient.post(`/suppliers/${id}/restore`);
   return response.data;
 }
+
+export async function createSupplier(payload) {
+  const response = await apiClient.post("/suppliers", payload);
+  return response.data;
+}
+
+export async function updateSupplier(id, payload) {
+  const response = await apiClient.put(`/suppliers/${id}`, payload);
+  return response.data;
+}

@@ -57,6 +57,6 @@ class ProductIndexRequest extends FormRequest
             $columns[] = 'purchase_price';
         }
 
-        return [...$columns, ...array_map(fn(string $column) => "-{$column}", $columns)];
+        return [...$columns, ...array_map(fn (string $column) => "-{$column}", $columns)];
     }
 }

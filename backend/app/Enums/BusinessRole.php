@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-/*Role penggunaan di dalam satu baris (disimpan di business_user.role) */
+/* Role penggunaan di dalam satu baris (disimpan di business_user.role) */
 
 enum BusinessRole: string
 {
@@ -10,8 +10,7 @@ enum BusinessRole: string
     case Admin = 'admin';
     case Staff = 'staff';
 
-/** Nama yang ditampilkan ke pengguna */
-
+    /** Nama yang ditampilkan ke pengguna */
     public function label(): string
     {
         return match ($this) {

@@ -3,7 +3,7 @@ import useAuth from "../hooks/useAuth";
 
 function DashboardPage() {
   const { user, business, role } = useAuth();
-  
+
   return (
     <PageHeader
       title={`Halo, ${user.name}`}

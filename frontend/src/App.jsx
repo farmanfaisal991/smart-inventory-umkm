@@ -17,6 +17,8 @@ import ProductCreatePage from "./pages/products/ProductCreatePage";
 import ProductEditPage from "./pages/products/ProductEditPage";
 import SuppliersPage from "./pages/suppliers/SuppliersPage";
 import SupplierDetailPage from "./pages/suppliers/SupplierDetailPage";
+import SupplierCreatePage from "./pages/suppliers/SupplierCreatePage";
+import SupplierEditPage from "./pages/suppliers/SupplierEditPage";
 
 // route sementara
 const UPCOMING_PAGES = [
@@ -73,12 +75,16 @@ function App() {
                 element={<PermissionRoute permission="suppliers.manage" />}
               >
                 <Route path="/suppliers" element={<SuppliersPage />} />
+                <Route path="/suppliers/new" element={<SupplierCreatePage />} />
                 <Route
                   path="/suppliers/:supplierId"
                   element={<SupplierDetailPage />}
                 />
+                <Route
+                  path="/suppliers/:supplierId/edit"
+                  element={<SupplierEditPage />}
+                />
               </Route>
-
               {UPCOMING_PAGES.map(({ path, title, permission }) => (
                 <Route
                   key={path}
