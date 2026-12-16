@@ -353,7 +353,9 @@ stateDiagram-v2
 
 Aturan:
 
-- Draft boleh diedit/dihapus. Completed dan cancelled **tidak boleh diedit**.
+- Draft boleh diedit atau dibatalkan; draft tidak dihapus agar jejaknya tetap ada. Completed dan cancelled **tidak boleh diedit**.
+- Supplier boleh kosong (belanja tanpa supplier tetap). Nomor `PO-YYYYMM-NNNN` dibuat server, urut per toko per bulan menurut zona waktu toko.
+- Saat diselesaikan, harga beli acuan produk mengikuti harga satuan pembelian (harga 0 diabaikan). Pembatalan tidak mengembalikan harga lama.
 - Membatalkan pembelian completed membuat movement `reversal` untuk setiap item. Jika stok saat ini lebih kecil dari jumlah yang harus dikurangi (barang sudah terjual), pembatalan **ditolak** dengan pesan yang jelas, karena stok tidak boleh negatif. Solusinya pengguna mencatat koreksi lain (misalnya stok keluar "retur ke supplier" sebagian).
 
 ---
@@ -1173,10 +1175,10 @@ Semua di bawah prefix `/api/v1`. Semua kecuali register/login wajib token.
 | GET | /stock-movements | Riwayat (filter product_id, type, date_from, date_to, user_id) | Semua (staff: milik sendiri) |
 | POST | /stock-movements | Stok masuk/keluar (`type: in/out`, `idempotency_key`) | Semua |
 | POST | /stock-movements/{id}/reverse | Pembalikan stok awal/masuk/keluar (wajib `notes`; sekali saja) | owner, admin |
-| GET/POST | /purchase-orders | Daftar / buat draft | owner, admin |
-| GET/PUT/DELETE | /purchase-orders/{id} | Detail / ubah draft / hapus draft | owner, admin |
-| POST | /purchase-orders/{id}/complete | Selesaikan (stok +) | owner, admin |
-| POST | /purchase-orders/{id}/cancel | Batalkan | draft: owner, admin; completed: owner |
+| GET/POST | /purchase-orders | Daftar (filter status, supplier_id, search, page) / buat (`complete: true` = langsung selesai; wajib `idempotency_key`) | owner, admin |
+| GET/PUT | /purchase-orders/{id} | Detail / ubah draft (daftar barang diganti seluruhnya). Draft tidak dihapus, cukup dibatalkan | owner, admin |
+| POST | /purchase-orders/{id}/complete | Selesaikan (stok +, harga beli produk mengikuti harga pembelian) | owner, admin |
+| POST | /purchase-orders/{id}/cancel | Batalkan (`reason` wajib untuk pembelian yang sudah selesai) | draft: owner, admin; completed: owner |
 | GET/POST | /stock-opnames | Daftar / buat | owner, admin |
 | GET | /stock-opnames/{id} | Detail | owner, admin |
 | POST | /stock-opnames/{id}/complete | Konfirmasi penyesuaian | owner, admin |
@@ -1434,6 +1436,11 @@ Setiap tahap akan punya tabel hasil: **ID, skenario, langkah, hasil yang diharap
 | PO-05 | Batalkan draft | Status cancelled; stok tidak berubah |
 | PO-06 | Batalkan completed, stok cukup | Movement `reversal` tercatat; stok kembali |
 | PO-07 | Batalkan completed, stok sudah terpakai | 422; tidak ada perubahan |
+| PO-08 | Pembelian tanpa supplier | Tersimpan; stok bertambah saat diselesaikan |
+| PO-09 | Nomor pembelian | Urut per toko per bulan (zona waktu toko), tidak kembar walau dibuat bersamaan |
+| PO-10 | Admin membatalkan pembelian completed | 403; owner wajib mengisi alasan |
+| PO-11 | Produk dinonaktifkan/diarsipkan setelah draft dibuat, lalu diselesaikan | 422 menyebut nama produk; status tetap draft |
+| PO-12 | "Simpan & selesaikan" dikirim ulang dengan `idempotency_key` sama | Hanya 1 pembelian; stok bertambah sekali |
 
 **Opname, dashboard, laporan**
 

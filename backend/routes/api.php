@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\ProductImageController;
 use App\Http\Controllers\Api\V1\StockMovementController;
 use App\Http\Controllers\Api\V1\SupplierController;
+use App\Http\Controllers\Api\V1\PurchaseOrderController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -64,6 +65,17 @@ Route::prefix('v1')->group(function () {
             Route::middleware('can:stock.record')->group(function () {
                 Route::get('/stock-reasons', [StockMovementController::class, 'reasons']);
                 Route::post('/stock-movements', [StockMovementController::class, 'store']);
+            });
+
+            // Membatalkan pembelian yang sudah selesai juga memerlukan purchases.cancel_completed
+            // (diperiksa di controller dan PurchaseService).
+            Route::middleware('can:purchases.manage')->group(function () {
+                Route::get('/purchase-orders', [PurchaseOrderController::class, 'index']);
+                Route::post('/purchase-orders', [PurchaseOrderController::class, 'store']);
+                Route::get('/purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show']);
+                Route::put('/purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'update']);
+                Route::post('/purchase-orders/{purchaseOrder}/complete', [PurchaseOrderController::class, 'complete']);
+                Route::post('/purchase-orders/{purchaseOrder}/cancel', [PurchaseOrderController::class, 'cancel']);
             });
 
             Route::middleware('can:stock.reverse')->group(function () {
