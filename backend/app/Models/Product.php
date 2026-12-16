@@ -77,9 +77,15 @@ class Product extends Model
     // Stok saat ini dalam format Indonesia beserta satuannya, mis. "12,5 kg" atau "1.250 pcs".
     public function formattedStock(): string
     {
-        $number = number_format((float) $this->current_stock, 2, ',', '.');
+        return $this->formatQuantity((string) $this->current_stock);
+    }
 
-        return rtrim(rtrim($number, '0'), ',').' '.$this->unit;
+    // Jumlah apa pun dalam format yang sama, tanpa tanda minus, mis. "-2.50" menjadi "2,5 kg".
+    public function formatQuantity(string $quantity): string
+    {
+        $number = number_format(abs((float) $quantity), 2, ',', '.');
+
+        return rtrim(rtrim($number, '0'), ',') . ' ' . $this->unit;
     }
 
     //  Pencarian nama atau SKU.

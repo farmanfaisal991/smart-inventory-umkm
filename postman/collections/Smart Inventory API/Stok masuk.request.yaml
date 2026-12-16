@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{base_url}}/stock-movements"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"type\": \"in\",\r
+
+    \    \"product_id\": 1,\r
+
+    \    \"quantity\": 10,\r
+
+    \    \"reason\": \"supplier_bonus\",\r
+
+    \    \"notes\": \"Bonus beli 10 karung\",\r
+
+    \    \"idempotency_key\": \"{{$guid}}\"\r
+
+    }"
+order: 19000

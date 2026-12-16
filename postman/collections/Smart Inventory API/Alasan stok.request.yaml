@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{base_url}}/stock-reasons"
+method: GET
+order: 18000

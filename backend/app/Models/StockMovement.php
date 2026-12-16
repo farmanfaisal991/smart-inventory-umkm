@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\MovementType;
+use App\Enums\StockInReason;
 use App\Enums\StockOutReason;
 use App\Models\Concerns\BelongsToBusiness;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -17,9 +18,19 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * Koreksi dilakukan dengan baris reversal.
  */
 #[Fillable([
-    'product_id', 'type', 'reason', 'quantity_change', 'stock_before', 'stock_after',
-    'movement_date', 'notes', 'purchase_order_id', 'stock_opname_id',
-    'reversed_movement_id', 'idempotency_key', 'created_by',
+    'product_id',
+    'type',
+    'reason',
+    'quantity_change',
+    'stock_before',
+    'stock_after',
+    'movement_date',
+    'notes',
+    'purchase_order_id',
+    'stock_opname_id',
+    'reversed_movement_id',
+    'idempotency_key',
+    'created_by',
 ])]
 class StockMovement extends Model
 {
@@ -30,14 +41,31 @@ class StockMovement extends Model
 
     protected function casts(): array
     {
+        // reason sengaja tidak di-cast: isinya StockInReason atau StockOutReason tergantung type.
         return [
             'type' => MovementType::class,
-            'reason' => StockOutReason::class,
             'quantity_change' => 'decimal:2',
             'stock_before' => 'decimal:2',
             'stock_after' => 'decimal:2',
             'movement_date' => 'date',
         ];
+    }
+
+    /** Label alasan sesuai jenis pergerakan, mis. "Rusak / cacat"; null jika tanpa alasan. */
+    public function reasonLabel(): ?string
+    {
+        if ($this->reason === null) {
+            return null;
+        }
+
+        $reason = match ($this->type) {
+            MovementType::In => StockInReason::tryFrom($this->reason),
+            MovementType::Out => StockOutReason::tryFrom($this->reason),
+            default => null,
+        };
+
+        // Kode yang tidak dikenal tetap ditampilkan apa adanya.
+        return $reason?->label() ?? $this->reason;
     }
 
     public function product(): BelongsTo

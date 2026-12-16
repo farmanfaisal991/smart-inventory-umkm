@@ -1169,9 +1169,10 @@ Semua di bawah prefix `/api/v1`. Semua kecuali register/login wajib token.
 | GET/POST | /suppliers | Daftar (search nama/kontak/telepon, status=archived, page) / tambah | owner, admin |
 | GET/PUT/DELETE | /suppliers/{id} | Detail / ubah / arsipkan | owner, admin |
 | POST | /suppliers/{id}/restore | Pulihkan supplier dari arsip | owner, admin |
+| GET | /stock-reasons | Pilihan alasan stok masuk dan stok keluar (`in`, `out`) | Semua |
 | GET | /stock-movements | Riwayat (filter product_id, type, date_from, date_to, user_id) | Semua (staff: milik sendiri) |
 | POST | /stock-movements | Stok masuk/keluar (`type: in/out`, `idempotency_key`) | Semua |
-| POST | /stock-movements/{id}/reverse | Pembalikan | owner, admin |
+| POST | /stock-movements/{id}/reverse | Pembalikan stok awal/masuk/keluar (wajib `notes`; sekali saja) | owner, admin |
 | GET/POST | /purchase-orders | Daftar / buat draft | owner, admin |
 | GET/PUT/DELETE | /purchase-orders/{id} | Detail / ubah draft / hapus draft | owner, admin |
 | POST | /purchase-orders/{id}/complete | Selesaikan (stok +) | owner, admin |

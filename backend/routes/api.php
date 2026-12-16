@@ -7,7 +7,7 @@ use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\ProductImageController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\Api\V1\StockMovementController;
 /*
 |--------------------------------------------------------------------------
 | API v1 (prefix /api/v1)
@@ -58,6 +58,15 @@ Route::prefix('v1')->group(function () {
                 // withTrashed(): produk yang diarsipkan tetap ditemukan oleh route model binding.
                 Route::post('/products/{product}/restore', [ProductController::class, 'restore'])
                     ->withTrashed();
+            });
+
+            Route::middleware('can:stock.record')->group(function () {
+                Route::get('/stock-reasons', [StockMovementController::class, 'reasons']);
+                Route::post('/stock-movements', [StockMovementController::class, 'store']);
+            });
+
+            Route::middleware('can:stock.reverse')->group(function () {
+                Route::post('/stock-movements/{movement}/reverse', [StockMovementController::class, 'reverse']);
             });
 
             Route::middleware('can:suppliers.manage')->group(function () {

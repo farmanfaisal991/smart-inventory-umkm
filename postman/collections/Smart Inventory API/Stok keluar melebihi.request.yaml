@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{base_url}}/stock-movements"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"type\": \"out\",\r
+
+    \    \"product_id\": 3,\r
+
+    \    \"quantity\": 109,\r
+
+    \    \"reason\": \"damaged\",\r
+
+    \    \"idempotency_key\": \"{{$guid}}\"\r
+
+    }"
+order: 21000

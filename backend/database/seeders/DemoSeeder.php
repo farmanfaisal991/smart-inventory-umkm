@@ -7,6 +7,7 @@ use App\Enums\MovementType;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use App\Services\StockService;
 
 /**
  * Data demo lokal: dua tenant dengan anggota (owner, admin, staff), kategori,
@@ -115,8 +116,9 @@ class DemoSeeder extends Seeder
                 $business->suppliers()->create(['name' => $name, 'contact_name' => $contact, 'phone' => $phone]);
             }
 
-            // Stok awal dicatat sebagai movement "initial" agar current_stock = SUM(quantity_change).
-            // TODO: gunakan StockService setelah tersedia.
+            // Stok awal dicatat lewat StockService (movement "initial"), sama seperti tambah produk dari API.
+            $stockService = app(StockService::class);
+
             foreach ($data['products'] as [$category, $sku, $name, $unit, $buy, $sell, $minimum, $initialStock]) {
                 $product = $business->products()->create([
                     'category_id' => $categories[$category]->id,
@@ -129,18 +131,10 @@ class DemoSeeder extends Seeder
                 ]);
 
                 if ($initialStock > 0) {
-                    $business->stockMovements()->create([
-                        'product_id' => $product->id,
-                        'type' => MovementType::Initial,
-                        'quantity_change' => $initialStock,
-                        'stock_before' => 0,
-                        'stock_after' => $initialStock,
-                        'movement_date' => now()->toDateString(),
+                    $stockService->record($product, MovementType::Initial, $initialStock, [
                         'notes' => 'Stok awal (data demo)',
                         'created_by' => $owner->id,
                     ]);
-
-                    $product->forceFill(['current_stock' => $initialStock])->save();
                 }
             }
 
