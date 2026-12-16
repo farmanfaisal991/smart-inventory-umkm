@@ -19,11 +19,12 @@ import SuppliersPage from "./pages/suppliers/SuppliersPage";
 import SupplierDetailPage from "./pages/suppliers/SupplierDetailPage";
 import SupplierCreatePage from "./pages/suppliers/SupplierCreatePage";
 import SupplierEditPage from "./pages/suppliers/SupplierEditPage";
+import StockPage from "./pages/stock/StockPage";
+import StockMovementPage from "./pages/stock/StockMovementPage";
 
 // route sementara
 const UPCOMING_PAGES = [
   { path: "/reports", title: "Laporan", permission: "reports.view" },
-  { path: "/stock", title: "Stok Masuk & Keluar", permission: "stock.record" },
   { path: "/movements", title: "Riwayat Stok", permission: "stock.record" },
   { path: "/opname", title: "Stock Opname", permission: "opname.manage" },
   { path: "/sales", title: "Penjualan", permission: "sales.record" },
@@ -85,6 +86,19 @@ function App() {
                   element={<SupplierEditPage />}
                 />
               </Route>
+
+              <Route element={<PermissionRoute permission="stock.record" />}>
+                <Route path="/stock" element={<StockPage />} />
+                <Route
+                  path="/stock/in"
+                  element={<StockMovementPage key="in" type="in" />}
+                />
+                <Route
+                  path="/stock/out"
+                  element={<StockMovementPage key="out" type="out" />}
+                />
+              </Route>
+
               {UPCOMING_PAGES.map(({ path, title, permission }) => (
                 <Route
                   key={path}

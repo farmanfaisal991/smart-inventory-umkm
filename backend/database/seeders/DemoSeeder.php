@@ -5,9 +5,9 @@ namespace Database\Seeders;
 use App\Enums\BusinessRole;
 use App\Enums\MovementType;
 use App\Models\User;
+use App\Services\StockService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use App\Services\StockService;
 
 /**
  * Data demo lokal: dua tenant dengan anggota (owner, admin, staff), kategori,

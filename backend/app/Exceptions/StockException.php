@@ -28,7 +28,7 @@ class StockException extends RuntimeException
     {
         return new self(
             "Transaksi tidak dapat dibatalkan karena stok {$product->name} tinggal "
-                . "{$product->formattedStock()} sehingga akan menjadi minus."
+                ."{$product->formattedStock()} sehingga akan menjadi minus."
         );
     }
 

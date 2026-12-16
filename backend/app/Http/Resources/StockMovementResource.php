@@ -31,13 +31,13 @@ class StockMovementResource extends JsonResource
             'movement_date' => $this->movement_date->toDateString(),
             'notes' => $this->notes,
             'reversed_movement_id' => $this->reversed_movement_id,
-            'product' => $this->whenLoaded('product', fn($product) => [
+            'product' => $this->whenLoaded('product', fn ($product) => [
                 'id' => $product->id,
                 'sku' => $product->sku,
                 'name' => $product->name,
                 'unit' => $product->unit,
             ]),
-            'created_by' => $this->whenLoaded('creator', fn($creator) => [
+            'created_by' => $this->whenLoaded('creator', fn ($creator) => [
                 'id' => $creator->id,
                 'name' => $creator->name,
             ]),

@@ -5,9 +5,10 @@ use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\ProductImageController;
+use App\Http\Controllers\Api\V1\StockMovementController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\V1\StockMovementController;
+
 /*
 |--------------------------------------------------------------------------
 | API v1 (prefix /api/v1)

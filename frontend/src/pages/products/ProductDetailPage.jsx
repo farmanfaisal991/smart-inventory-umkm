@@ -27,10 +27,15 @@ function DetailItem({ label, children }) {
   );
 }
 
-// showCost: tampilkan harga beli (hanya role dengan izin products.view_cost).
-// canManage: tampilkan tombol kelola gambar (izin products.manage).
 // actions: tombol di bawah judul (Ubah dan Arsipkan); kosong untuk staff.
-function ProductDetail({ product, showCost, canManage, actions }) {
+// stockActions: tombol Stok masuk/keluar di kotak stok (izin stock.record).
+function ProductDetail({
+  product,
+  showCost,
+  canManage,
+  actions,
+  stockActions,
+}) {
   return (
     <>
       <PageHeader
@@ -47,6 +52,7 @@ function ProductDetail({ product, showCost, canManage, actions }) {
 
           <section className={SECTION_CLASS}>
             <h2 className="text-sm text-stone-500">Stok saat ini</h2>
+
             <p className="mt-1 text-2xl font-semibold tracking-tight text-stone-900">
               {formatQuantity(product.current_stock)}{" "}
               <span className="text-base font-medium text-stone-500">
@@ -58,6 +64,7 @@ function ProductDetail({ product, showCost, canManage, actions }) {
               {product.unit}
             </p>
             <ProductStatusBadges product={product} className="mt-3" />
+            {stockActions}
           </section>
         </div>
 
@@ -140,6 +147,28 @@ function ProductDetailPage() {
       </Button>
     </div>
   );
+  const stockLinkState = {
+    from: `/products/${productId}`,
+    backState: { from: backTo },
+  };
+  const stockActions = can("stock.record") && product?.is_active && (
+    <div className="mt-4 grid grid-cols-2 gap-2">
+      <Button
+        variant="secondary"
+        to={`/stock/in?product=${productId}`}
+        state={stockLinkState}
+      >
+        Stok masuk
+      </Button>
+      <Button
+        variant="secondary"
+        to={`/stock/out?product=${productId}`}
+        state={stockLinkState}
+      >
+        Stok keluar
+      </Button>
+    </div>
+  );
 
   return (
     <>
@@ -172,6 +201,7 @@ function ProductDetailPage() {
           showCost={can("products.view_cost")}
           canManage={can("products.manage")}
           actions={actions}
+          stockActions={stockActions}
         />
       )}
 

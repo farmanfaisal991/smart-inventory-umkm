@@ -85,7 +85,7 @@ class Product extends Model
     {
         $number = number_format(abs((float) $quantity), 2, ',', '.');
 
-        return rtrim(rtrim($number, '0'), ',') . ' ' . $this->unit;
+        return rtrim(rtrim($number, '0'), ',').' '.$this->unit;
     }
 
     //  Pencarian nama atau SKU.

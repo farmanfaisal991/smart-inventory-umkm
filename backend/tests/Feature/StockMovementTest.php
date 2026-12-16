@@ -288,11 +288,11 @@ class StockMovementTest extends TestCase
         $product = $this->productWithStock(10);
 
         // Simulasi gangguan saat stok produk diperbarui, setelah baris riwayat tersimpan.
-        Product::updating(fn() => throw new RuntimeException('Gagal memperbarui stok.'));
+        Product::updating(fn () => throw new RuntimeException('Gagal memperbarui stok.'));
         $this->withoutExceptionHandling();
 
         $this->assertThrows(
-            fn() => $this->withToken($this->tokenFor($this->owner))
+            fn () => $this->withToken($this->tokenFor($this->owner))
                 ->postJson('/api/v1/stock-movements', $this->payload($product, ['quantity' => 5])),
             RuntimeException::class,
         );
@@ -389,7 +389,7 @@ class StockMovementTest extends TestCase
             ->assertUnprocessable()
             ->assertExactJson([
                 'message' => 'Transaksi tidak dapat dibatalkan karena stok Teh Botol 350 ml tinggal 2 pcs '
-                    . 'sehingga akan menjadi minus.',
+                    .'sehingga akan menjadi minus.',
             ]);
 
         $this->assertSame('5.00', $product->fresh()->current_stock);

@@ -21,7 +21,8 @@ return new class extends Migration
 
             // initial | in | out | purchase | adjustment | reversal
             $table->string('type', 20);
-            // Untuk type "out": sold, damaged, expired, lost, own_use, return_supplier, other
+            // Alasan stok masuk (StockInReason) atau stok keluar (StockOutReason); kosong untuk jenis lain
+
             $table->string('reason', 30)->nullable();
 
             $table->decimal('quantity_change', 12, 2); // + menambah, - mengurangi
