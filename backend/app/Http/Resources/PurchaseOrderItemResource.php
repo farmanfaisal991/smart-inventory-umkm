@@ -14,7 +14,7 @@ class PurchaseOrderItemResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'product' => $this->whenLoaded('product', fn($product) => [
+            'product' => $this->whenLoaded('product', fn ($product) => [
                 'id' => $product->id,
                 'sku' => $product->sku,
                 'name' => $product->name,

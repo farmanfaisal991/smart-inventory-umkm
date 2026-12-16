@@ -62,6 +62,7 @@ class PurchaseOrder extends Model
     {
         return $this->belongsTo(User::class, 'cancelled_by');
     }
+
     // Pencarian nomor pembelian atau nama supplier (termasuk supplier yang diarsipkan).
     #[Scope]
     protected function search(Builder $query, string $term): void
@@ -70,7 +71,7 @@ class PurchaseOrder extends Model
 
         $query->where(function (Builder $query) use ($pattern) {
             $query->where('po_number', 'like', $pattern)
-                ->orWhereHas('supplier', fn(Builder $supplier) => $supplier->where('name', 'like', $pattern));
+                ->orWhereHas('supplier', fn (Builder $supplier) => $supplier->where('name', 'like', $pattern));
         });
     }
 }

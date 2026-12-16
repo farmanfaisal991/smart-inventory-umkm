@@ -360,7 +360,7 @@ class PurchaseOrderTest extends TestCase
             ->assertUnprocessable()
             ->assertExactJson([
                 'message' => 'Transaksi tidak dapat dibatalkan karena stok Teh Botol 350 ml tinggal 4 pcs '
-                    . 'sehingga akan menjadi minus.',
+                    .'sehingga akan menjadi minus.',
             ]);
 
         $this->assertSame('completed', PurchaseOrder::find($id)->status->value);
@@ -399,11 +399,11 @@ class PurchaseOrderTest extends TestCase
         $purchaseService = app(PurchaseService::class);
 
         $this->assertThrows(
-            fn() => $purchaseService->cancel($purchase, 'Salah input', canCancelCompleted: false),
+            fn () => $purchaseService->cancel($purchase, 'Salah input', canCancelCompleted: false),
             AuthorizationException::class,
         );
         $this->assertThrows(
-            fn() => $purchaseService->cancel($purchase, null, canCancelCompleted: true),
+            fn () => $purchaseService->cancel($purchase, null, canCancelCompleted: true),
             PurchaseException::class,
             'Alasan pembatalan wajib diisi untuk pembelian yang sudah selesai.',
         );
@@ -431,7 +431,7 @@ class PurchaseOrderTest extends TestCase
             ->assertUnprocessable()
             ->assertExactJson([
                 'message' => 'Produk berikut sudah nonaktif atau diarsipkan: Gula Pasir 1 kg, Kopi Bubuk. '
-                    . 'Ubah draft untuk mengganti atau menghapusnya.',
+                    .'Ubah draft untuk mengganti atau menghapusnya.',
             ]);
 
         $this->assertSame('draft', PurchaseOrder::find($id)->status->value);
@@ -600,7 +600,7 @@ class PurchaseOrderTest extends TestCase
         $this->withoutExceptionHandling();
 
         $this->assertThrows(
-            fn() => $this->withToken($this->tokenFor($this->owner))
+            fn () => $this->withToken($this->tokenFor($this->owner))
                 ->postJson("/api/v1/purchase-orders/{$id}/complete"),
             RuntimeException::class,
         );

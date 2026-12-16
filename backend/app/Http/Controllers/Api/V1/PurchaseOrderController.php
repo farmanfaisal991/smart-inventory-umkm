@@ -83,7 +83,7 @@ class PurchaseOrderController extends Controller
 
         ActivityLogger::log(
             $complete ? 'purchase.completed' : 'purchase.created',
-            ($complete ? 'Membuat dan menyelesaikan' : 'Membuat draft') . " pembelian {$purchase->po_number}",
+            ($complete ? 'Membuat dan menyelesaikan' : 'Membuat draft')." pembelian {$purchase->po_number}",
             $purchase,
         );
 
@@ -124,7 +124,7 @@ class PurchaseOrderController extends Controller
 
         ActivityLogger::log(
             $complete ? 'purchase.completed' : 'purchase.updated',
-            ($complete ? 'Mengubah dan menyelesaikan' : 'Mengubah draft') . " pembelian {$purchase->po_number}",
+            ($complete ? 'Mengubah dan menyelesaikan' : 'Mengubah draft')." pembelian {$purchase->po_number}",
             $purchase,
         );
 
@@ -201,7 +201,7 @@ class PurchaseOrderController extends Controller
     {
         return new PurchaseOrderResource($purchase->load([
             'supplier',
-            'items' => fn($query) => $query->orderBy('id'),
+            'items' => fn ($query) => $query->orderBy('id'),
             'items.product',
             'creator',
             'completer',

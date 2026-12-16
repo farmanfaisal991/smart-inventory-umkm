@@ -25,8 +25,8 @@ class PurchaseException extends BusinessRuleException
     public static function unavailableProducts(array $names): self
     {
         return new self(
-            'Produk berikut sudah nonaktif atau diarsipkan: ' . implode(', ', $names)
-                . '. Ubah draft untuk mengganti atau menghapusnya.'
+            'Produk berikut sudah nonaktif atau diarsipkan: '.implode(', ', $names)
+                .'. Ubah draft untuk mengganti atau menghapusnya.'
         );
     }
 
@@ -34,7 +34,7 @@ class PurchaseException extends BusinessRuleException
     public static function archivedProducts(array $names): self
     {
         return new self(
-            'Produk berikut sudah diarsipkan: ' . implode(', ', $names) . '. Pulihkan produk terlebih dahulu.'
+            'Produk berikut sudah diarsipkan: '.implode(', ', $names).'. Pulihkan produk terlebih dahulu.'
         );
     }
 

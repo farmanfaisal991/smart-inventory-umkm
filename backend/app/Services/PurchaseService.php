@@ -102,7 +102,7 @@ class PurchaseService
     /** Menyelesaikan draft: stok setiap barang bertambah dan harga beli produk diperbarui. */
     public function complete(PurchaseOrder $purchase): PurchaseOrder
     {
-        return DB::transaction(fn() => $this->completeLocked($this->lockDraft($purchase)));
+        return DB::transaction(fn () => $this->completeLocked($this->lockDraft($purchase)));
     }
 
     /**
@@ -180,7 +180,7 @@ class PurchaseService
         $items = $purchase->items()->orderBy('product_id')->get();
         $products = $this->lockProducts($items->pluck('product_id')->all());
 
-        $unavailable = $products->filter(fn(Product $product) => $product->trashed() || ! $product->is_active);
+        $unavailable = $products->filter(fn (Product $product) => $product->trashed() || ! $product->is_active);
 
         if ($unavailable->isNotEmpty()) {
             throw PurchaseException::unavailableProducts($unavailable->pluck('name')->values()->all());
@@ -242,7 +242,7 @@ class PurchaseService
             ->get();
 
         $products = $this->lockProducts($movements->pluck('product_id')->all());
-        $archived = $products->filter(fn(Product $product) => $product->trashed());
+        $archived = $products->filter(fn (Product $product) => $product->trashed());
 
         if ($archived->isNotEmpty()) {
             throw PurchaseException::archivedProducts($archived->pluck('name')->values()->all());
@@ -290,18 +290,18 @@ class PurchaseService
     /** Nomor berikutnya PO-YYYYMM-NNNN, urut per toko per bulan menurut zona waktu toko. */
     private function nextNumber(Business $business): string
     {
-        $prefix = 'PO-' . now($business->timezone)->format('Ym') . '-';
+        $prefix = 'PO-'.now($business->timezone)->format('Ym').'-';
 
         // Nomor dibuat berurutan (baris bisnis dikunci), jadi pembelian terbaru di bulan ini
         // selalu memegang nomor terbesar.
         $last = PurchaseOrder::query()
             ->where('business_id', $business->id)
-            ->where('po_number', 'like', $prefix . '%')
+            ->where('po_number', 'like', $prefix.'%')
             ->latest('id')
             ->value('po_number');
 
         $sequence = $last ? (int) substr($last, strlen($prefix)) + 1 : 1;
 
-        return $prefix . str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
+        return $prefix.str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
     }
 }

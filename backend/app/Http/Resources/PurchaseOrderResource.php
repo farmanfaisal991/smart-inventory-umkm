@@ -23,7 +23,7 @@ class PurchaseOrderResource extends JsonResource
                 'value' => $this->status->value,
                 'label' => $this->status->label(),
             ],
-            'supplier' => $this->whenLoaded('supplier', fn($supplier) => [
+            'supplier' => $this->whenLoaded('supplier', fn ($supplier) => [
                 'id' => $supplier->id,
                 'name' => $supplier->name,
                 'is_archived' => $supplier->trashed(),
@@ -45,7 +45,7 @@ class PurchaseOrderResource extends JsonResource
     /** { id, name } pengguna pada relasi $relation, null jika kosong. */
     private function userSummary(string $relation): mixed
     {
-        return $this->whenLoaded($relation, fn($user) => [
+        return $this->whenLoaded($relation, fn ($user) => [
             'id' => $user->id,
             'name' => $user->name,
         ]);
