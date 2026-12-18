@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useSearchParams } from "react-router";
+import { useLocation, useSearchParams } from "react-router";
 import { fetchPurchases, purchaseListKey } from "../../api/purchases";
+import Button from "../../components/ui/Button";
 import ErrorState from "../../components/ui/ErrorState";
 import LoadingState from "../../components/ui/LoadingState";
 import PageHeader from "../../components/ui/PageHeader";
@@ -52,6 +53,7 @@ function emptyMessage(meta, filters) {
  */
 function PurchasesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
 
   const filters = Object.fromEntries(
     FILTER_KEYS.map((key) => [key, searchParams.get(key) ?? ""]),
@@ -105,6 +107,15 @@ function PurchasesPage() {
         title="Pembelian"
         description="Barang yang dibeli dari supplier. Stok bertambah saat pembelian diselesaikan."
       />
+
+      <div className="mb-4 sm:w-48">
+        <Button
+          to="/purchases/new"
+          state={{ from: `${location.pathname}${location.search}` }}
+        >
+          Tambah pembelian
+        </Button>
+      </div>
 
       {filters.supplier_id && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-md border border-stone-200 px-3 py-2.5 text-sm">

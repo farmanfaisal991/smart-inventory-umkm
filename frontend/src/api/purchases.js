@@ -25,6 +25,20 @@ export async function fetchPurchase(id, signal) {
   return response.data.data;
 }
 
+// Respons: { message, data }. 201 jika baru dibuat; 200 jika idempotency_key sudah pernah
+// dipakai (pembelian lama dikembalikan tanpa dibuat ulang).
+export async function createPurchase(payload) {
+  const response = await apiClient.post("/purchase-orders", payload);
+  return response.data;
+}
+
+// Respons: { message, data }. Khusus draft (409 jika status sudah berubah); daftar barang
+// diganti seluruhnya dengan yang dikirim.
+export async function updatePurchase(id, payload) {
+  const response = await apiClient.put(`/purchase-orders/${id}`, payload);
+  return response.data;
+}
+
 // Respons: { message, data }. 409 jika status sudah bukan draft.
 export async function completePurchase(id) {
   const response = await apiClient.post(`/purchase-orders/${id}/complete`);

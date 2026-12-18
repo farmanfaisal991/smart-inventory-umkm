@@ -217,16 +217,27 @@ function PurchaseInfo({ purchase, timeZone }) {
   );
 }
 
-// Tombol sesuai status: draft (Selesaikan, Batalkan); selesai (Batalkan, khusus izin
+// Tombol sesuai status: draft (Selesaikan, Ubah, Batalkan); selesai (Batalkan, khusus izin
 // purchases.cancel_completed); dibatalkan tidak memiliki aksi.
-function PurchaseActions({ purchase, canCancelCompleted, onOpen }) {
+function PurchaseActions({ purchase, canCancelCompleted, backTo, onOpen }) {
   const status = purchase.status.value;
 
   if (status === "draft") {
     return (
       <div className="mb-4 grid grid-cols-2 gap-2 sm:flex">
-        <Button className="sm:w-40" onClick={() => onOpen("complete")}>
+        <Button
+          className="col-span-2 sm:w-40"
+          onClick={() => onOpen("complete")}
+        >
           Selesaikan
+        </Button>
+        <Button
+          variant="secondary"
+          className="sm:w-40"
+          to={`/purchases/${purchase.id}/edit`}
+          state={{ from: backTo }}
+        >
+          Ubah
         </Button>
         <Button
           variant="secondary"
@@ -333,6 +344,7 @@ function PurchaseDetailPage() {
           <PurchaseActions
             purchase={purchase}
             canCancelCompleted={can("purchases.cancel_completed")}
+            backTo={backTo}
             onOpen={setDialog}
           />
 

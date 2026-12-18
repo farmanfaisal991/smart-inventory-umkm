@@ -23,6 +23,8 @@ import StockPage from "./pages/stock/StockPage";
 import StockMovementPage from "./pages/stock/StockMovementPage";
 import PurchasesPage from "./pages/purchases/PurchasesPage";
 import PurchaseDetailPage from "./pages/purchases/PurchaseDetailPage";
+import PurchaseCreatePage from "./pages/purchases/PurchaseCreatePage";
+import PurchaseEditPage from "./pages/purchases/PurchaseEditPage";
 
 // route sementara
 const UPCOMING_PAGES = [
@@ -104,9 +106,14 @@ function App() {
                 element={<PermissionRoute permission="purchases.manage" />}
               >
                 <Route path="/purchases" element={<PurchasesPage />} />
+                <Route path="/purchases/new" element={<PurchaseCreatePage />} />
                 <Route
                   path="/purchases/:purchaseId"
                   element={<PurchaseDetailPage />}
+                />
+                <Route
+                  path="/purchases/:purchaseId/edit"
+                  element={<PurchaseEditPage />}
                 />
               </Route>
 

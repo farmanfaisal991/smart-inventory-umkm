@@ -13,6 +13,7 @@ const RESULT_LIMIT = 6;
 const ROW_CLASS = [
   "flex w-full items-center gap-3 px-3 py-2.5 text-left",
   "transition-colors hover:bg-stone-200/40",
+  "disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent",
 ].join(" ");
 
 const CHANGE_BUTTON_CLASS = [
@@ -49,7 +50,8 @@ function SelectedProduct({ product, onClear }) {
 }
 
 // Kotak pencarian dan daftar produk aktif (produk nonaktif dan arsip tidak ditampilkan).
-function ProductSearch({ onSelect }) {
+// Dipakai juga di form pembelian: produk di addedIds sudah ada di daftar barang.
+export function ProductSearch({ onSelect, addedIds = [] }) {
   const [search, setSearch] = useState("");
   const params = { status: "active", per_page: RESULT_LIMIT };
 
@@ -103,6 +105,7 @@ function ProductSearch({ onSelect }) {
               <button
                 type="button"
                 onClick={() => onSelect(product)}
+                disabled={addedIds.includes(product.id)}
                 className={ROW_CLASS}
               >
                 <ProductThumbnail src={product.image_url} className="size-10" />
@@ -115,7 +118,9 @@ function ProductSearch({ onSelect }) {
                   </span>
                 </span>
                 <span className="shrink-0 text-sm text-stone-600">
-                  {stockText(product)}
+                  {addedIds.includes(product.id)
+                    ? "Sudah ditambahkan"
+                    : stockText(product)}
                 </span>
               </button>
             </li>
