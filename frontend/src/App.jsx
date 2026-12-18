@@ -21,6 +21,8 @@ import SupplierCreatePage from "./pages/suppliers/SupplierCreatePage";
 import SupplierEditPage from "./pages/suppliers/SupplierEditPage";
 import StockPage from "./pages/stock/StockPage";
 import StockMovementPage from "./pages/stock/StockMovementPage";
+import PurchasesPage from "./pages/purchases/PurchasesPage";
+import PurchaseDetailPage from "./pages/purchases/PurchaseDetailPage";
 
 // route sementara
 const UPCOMING_PAGES = [
@@ -28,7 +30,6 @@ const UPCOMING_PAGES = [
   { path: "/movements", title: "Riwayat Stok", permission: "stock.record" },
   { path: "/opname", title: "Stock Opname", permission: "opname.manage" },
   { path: "/sales", title: "Penjualan", permission: "sales.record" },
-  { path: "/purchases", title: "Pembelian", permission: "purchases.manage" },
   { path: "/users", title: "Pengguna", permission: "users.manage" },
   {
     path: "/settings",
@@ -96,6 +97,16 @@ function App() {
                 <Route
                   path="/stock/out"
                   element={<StockMovementPage key="out" type="out" />}
+                />
+              </Route>
+
+              <Route
+                element={<PermissionRoute permission="purchases.manage" />}
+              >
+                <Route path="/purchases" element={<PurchasesPage />} />
+                <Route
+                  path="/purchases/:purchaseId"
+                  element={<PurchaseDetailPage />}
                 />
               </Route>
 

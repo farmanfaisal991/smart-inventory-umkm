@@ -11,7 +11,8 @@ const INPUT_CLASS = [
 ].join(" ");
 
 /**
- * Kotak pencarian dengan ikon kaca pembesar, dipakai di halaman Produk dan Supplier.
+ * Kotak pencarian dengan ikon kaca pembesar, dipakai di daftar Produk, Supplier,
+ * Pembelian, dan pemilih produk stok.
  * value: kata pencarian yang sedang berlaku (dari URL).
  * onSearch dipanggil setelah pengguna berhenti mengetik, bukan di setiap huruf.
  */
@@ -20,6 +21,15 @@ function SearchField({ value, onSearch, placeholder, label, className = "" }) {
   const [text, setText] = useState(value);
   const [lastValue, setLastValue] = useState(value);
   const timer = useRef(null);
+
+  // onSearch dari render terakhir untuk dipanggil timer. onSearch dari saat mulai mengetik
+  // masih membawa filter lama dari URL, sehingga filter lain (mis. status) yang diubah
+  // selama jeda mengetik akan tertimpa.
+  const latestOnSearch = useRef(onSearch);
+
+  useEffect(() => {
+    latestOnSearch.current = onSearch;
+  });
 
   // value berubah dari luar (mis. Atur ulang): kotak ikut menampilkan nilai baru.
   // Dibandingkan dengan text.trim() agar spasi yang sedang diketik tidak terhapus.
@@ -40,7 +50,7 @@ function SearchField({ value, onSearch, placeholder, label, className = "" }) {
 
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      onSearch(nextText.trim());
+      latestOnSearch.current(nextText.trim());
     }, SEARCH_DELAY_MS);
   }
 

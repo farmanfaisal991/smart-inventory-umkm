@@ -11,6 +11,7 @@ import ErrorState from "../../components/ui/ErrorState";
 import LoadingState from "../../components/ui/LoadingState";
 import Modal from "../../components/ui/Modal";
 import PageHeader from "../../components/ui/PageHeader";
+import useAuth from "../../hooks/useAuth";
 import { telHref, whatsappHref } from "../../utils/phone";
 import ArchiveSupplierConfirm from "./ArchiveSupplierConfirm";
 
@@ -124,6 +125,7 @@ function SupplierDetailPage() {
   const { supplierId } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
+  const { can } = useAuth();
   const [archiveOpen, setArchiveOpen] = useState(false);
 
   // Kembali ke daftar beserta pencarian terakhir; jika dibuka langsung, ke /suppliers.
@@ -163,6 +165,16 @@ function SupplierDetailPage() {
       >
         Arsipkan
       </Button>
+
+      {can("purchases.manage") && (
+        <Button
+          variant="secondary"
+          className="col-span-2 sm:w-40"
+          to={`/purchases?supplier_id=${supplierId}`}
+        >
+          Lihat pembelian
+        </Button>
+      )}
     </div>
   );
 
