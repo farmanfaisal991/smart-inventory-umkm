@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{base_url}}/sales/1/cancel"
+method: POST
+body:
+  type: json
+  content: '{ "reason": "Pembeli batal" }'
+order: 26144

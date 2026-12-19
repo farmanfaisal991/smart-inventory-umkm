@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{base_url}}/sales"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"sale_date\": \"2026-12-18\",\r
+
+    \  \"customer_name\": \"Bu Sari\",\r
+
+    \  \"notes\": \"Bayar tunai\",\r
+
+    \  \"items\": [\r
+
+    \    { \"product_id\": 6, \"quantity\": 2, \"unit_price\": 5000 },\r
+
+    \    { \"product_id\": 2, \"quantity\": 1, \"unit_price\": 17500 }\r
+
+    \  ],\r
+
+    \  \"idempotency_key\": \"{{$guid}}\"\r
+
+    }"
+order: 25000

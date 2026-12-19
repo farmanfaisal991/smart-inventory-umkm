@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'movement_date',
     'notes',
     'purchase_order_id',
+    'sale_id',
     'stock_opname_id',
     'reversed_movement_id',
     'idempotency_key',
@@ -76,6 +77,11 @@ class StockMovement extends Model
     public function purchaseOrder(): BelongsTo
     {
         return $this->belongsTo(PurchaseOrder::class);
+    }
+
+    public function sale(): BelongsTo
+    {
+        return $this->belongsTo(Sale::class);
     }
 
     public function stockOpname(): BelongsTo

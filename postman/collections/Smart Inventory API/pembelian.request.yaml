@@ -1,4 +1,7 @@
 $kind: http-request
-url: ""
+url: "{{base_url}}/purchase-orders"
 method: GET
+body:
+  type: json
+  content: '{ "reason": "Barang dikembalikan ke supplier" }'
 order: 23000

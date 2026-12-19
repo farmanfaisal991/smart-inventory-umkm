@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{base_url}}/sales?date_from=2026-12-18&date_to=2026-12-01"
+method: GET
+queryParams:
+  date_from: 2026-12-18
+  date_to: 2026-12-01
+order: 28000

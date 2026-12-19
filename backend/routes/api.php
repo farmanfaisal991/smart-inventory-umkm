@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\ProductImageController;
 use App\Http\Controllers\Api\V1\PurchaseOrderController;
+use App\Http\Controllers\Api\V1\SaleController;
 use App\Http\Controllers\Api\V1\StockMovementController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use Illuminate\Support\Facades\Route;
@@ -76,6 +77,17 @@ Route::prefix('v1')->group(function () {
                 Route::put('/purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'update']);
                 Route::post('/purchase-orders/{purchaseOrder}/complete', [PurchaseOrderController::class, 'complete']);
                 Route::post('/purchase-orders/{purchaseOrder}/cancel', [PurchaseOrderController::class, 'cancel']);
+            });
+
+            // Tanpa sales.view_all, pengguna hanya melihat nota yang ia catat (dibatasi di SaleController).
+            Route::middleware('can:sales.record')->group(function () {
+                Route::get('/sales', [SaleController::class, 'index']);
+                Route::post('/sales', [SaleController::class, 'store']);
+                Route::get('/sales/{sale}', [SaleController::class, 'show']);
+            });
+
+            Route::middleware('can:sales.cancel')->group(function () {
+                Route::post('/sales/{sale}/cancel', [SaleController::class, 'cancel']);
             });
 
             Route::middleware('can:stock.reverse')->group(function () {

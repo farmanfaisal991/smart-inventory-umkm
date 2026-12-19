@@ -11,6 +11,7 @@ enum MovementType: string
     case In = 'in';                 // stok masuk manual (+)
     case Out = 'out';               // stok keluar manual (-)
     case Purchase = 'purchase';     // pembelian diselesaikan (+)
+    case Sale = 'sale';             // penjualan (-)
     case Adjustment = 'adjustment'; // penyesuaian hasil stock opname (+/-)
     case Reversal = 'reversal';     // pembalikan transaksi/pembelian (kebalikan asal)
 
@@ -21,6 +22,7 @@ enum MovementType: string
             self::In => 'Stok masuk',
             self::Out => 'Stok keluar',
             self::Purchase => 'Pembelian',
+            self::Sale => 'Penjualan',
             self::Adjustment => 'Penyesuaian',
             self::Reversal => 'Pembalikan',
         };

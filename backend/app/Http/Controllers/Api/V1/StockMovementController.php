@@ -24,7 +24,8 @@ use Illuminate\Http\Request;
  */
 class StockMovementController extends Controller
 {
-    // Jenis yang dapat dibatalkan di sini. Pembelian dan stock opname memiliki alur pembatalan sendiri.
+    // Jenis yang dapat dibatalkan di sini. Pembelian, penjualan, dan stock opname memiliki alur
+    // pembatalan sendiri.
     private const REVERSIBLE_TYPES = [MovementType::Initial, MovementType::In, MovementType::Out];
 
     /**
@@ -78,7 +79,7 @@ class StockMovementController extends Controller
 
         ActivityLogger::log(
             "stock.{$type->value}",
-            'Mencatat '.lcfirst($type->label())." {$product->name} sebanyak {$product->formatQuantity($quantity)}",
+            'Mencatat ' . lcfirst($type->label()) . " {$product->name} sebanyak {$product->formatQuantity($quantity)}",
             $movement,
         );
 
@@ -120,8 +121,8 @@ class StockMovementController extends Controller
 
         ActivityLogger::log(
             'stock.reversed',
-            'Membatalkan '.lcfirst($movement->type->label())
-                ." {$product->name} sebanyak {$product->formatQuantity($movement->quantity_change)}",
+            'Membatalkan ' . lcfirst($movement->type->label())
+                . " {$product->name} sebanyak {$product->formatQuantity($movement->quantity_change)}",
             $reversal,
         );
 
@@ -135,7 +136,7 @@ class StockMovementController extends Controller
     private function options(array $cases): array
     {
         return array_map(
-            fn ($case) => ['value' => $case->value, 'label' => $case->label()],
+            fn($case) => ['value' => $case->value, 'label' => $case->label()],
             $cases,
         );
     }

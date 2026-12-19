@@ -201,3 +201,33 @@ Penjualan disisipkan tepat setelah Pembelian karena polanya mirip (nota, daftar 
 | 15 | Pengujian menyeluruh & perbaikan bug |
 | 16 | Deployment (+ uji backup/restore) |
 | 17 | Evaluasi & pengembangan lanjutan |
+
+---
+
+## 7. Keputusan Tahap 9 (disetujui 18 Des 2026)
+
+Melengkapi bagian 4. Jika berbeda, bagian ini yang berlaku.
+
+| Kode | Keputusan |
+|---|---|
+| J-1 | Nomor nota `PJ-YYYYMMDD-NNNN`, urut per toko per hari. Tanggal di nomor = tanggal nota **dicatat** (zona waktu toko), sama seperti pembelian, bukan tanggal penjualan. |
+| J-2 | Tanggal penjualan: bawaan hari ini, boleh mundur paling lama 30 hari, tidak boleh tanggal depan. Dipakai sebagai `movement_date`. |
+| J-3 | Harga jual bawaan dari `products.selling_price`; wajib diisi, boleh 0. Mengubah harga di nota tidak mengubah harga jual produk. |
+| J-4 | Jumlah awal 1 saat produk ditambahkan di form (frontend). Desimal maksimal 2 angka. |
+| J-5 | Stok diperiksa ulang di server setelah produk dikunci. Stok kurang atau produk tidak tersedia → 422 per barang (`items.N.quantity` / `items.N.product_id`); seluruh nota ditolak. |
+| J-6 | Simpan tanpa dialog konfirmasi; setelah tersimpan tampil detail nota dan tombol "Catat penjualan lagi" (frontend). |
+| J-7 | Tanpa `sales.view_all` (staff): daftar dan detail hanya nota yang ia catat; nota lain → 404. Staff tidak dapat membatalkan. Harga beli dan perkiraan laba tidak dikirim. |
+| J-8 | Pembatalan: izin `sales.cancel` (owner, admin), alasan wajib (maks. 255). Stok dikembalikan lewat pergerakan `reversal` yang menunjuk ke pergerakan `sale` asal dan nota yang sama. Nota yang sudah dibatalkan → 409; produk yang sudah diarsipkan → 422 (pulihkan dulu). |
+| J-9 | Perkiraan laba (detail, izin `products.view_cost`) = total − Σ(jumlah × `unit_cost`), memakai harga beli saat transaksi. |
+| J-10 | Daftar: urut tanggal penjualan terbaru; filter `status`, `date_from`, `date_to`, `search` (nomor nota atau nama pembeli). |
+| J-11 | 1–100 barang per nota, produk aktif dan tidak diarsipkan, tidak boleh dobel; nama pembeli maks. 100, catatan maks. 255 karakter. |
+
+**Ringkasan API (Tahap 9.1):**
+
+- `GET /sales` — parameter `status` (`completed`/`cancelled`), `date_from`, `date_to` (format `YYYY-MM-DD`), `search`, `per_page` (maks. 100).
+- `POST /sales` — `{ sale_date, customer_name?, notes?, items: [{ product_id, quantity, unit_price }], idempotency_key }`. 201 untuk nota baru, 200 untuk kiriman ulang dengan `idempotency_key` yang sama.
+- `GET /sales/{id}` — detail beserta barang; `estimated_profit` dan `items.*.unit_cost` hanya untuk izin `products.view_cost`.
+- `POST /sales/{id}/cancel` — `{ reason }`.
+- Pergerakan stok bertipe `sale` tidak dapat dibatalkan dari riwayat stok; hanya lewat pembatalan nota.
+
+**Pengujian:** `tests/Feature/SaleTest.php` (14 test, SAL-01 s.d. SAL-07). SAL-08 diuji dengan dua server paralel: stok terakhir, kiriman ganda dengan kode sama, pembatalan ganda, dan dua nota dengan urutan barang terbalik (masing-masing 5 putaran, semua sesuai).
