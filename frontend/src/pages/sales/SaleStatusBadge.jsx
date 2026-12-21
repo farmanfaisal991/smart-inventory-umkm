@@ -1,8 +1,8 @@
 import Badge from "../../components/ui/Badge";
 
-//warna badge mengikuti status.value dari api
+//wWarna badge mengikuti status.value dari API.
 const STATUS_TONES = {
-  completed: "succes",
+  completed: "success",
   cancelled: "neutral",
 };
 
