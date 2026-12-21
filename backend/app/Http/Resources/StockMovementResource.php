@@ -6,10 +6,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * Representasi publik StockMovement.
- *
- * quantity_change bertanda: positif menambah stok, negatif mengurangi.
- * product dan created_by hanya disertakan jika relasinya sudah di-load.
+ * quantity_change positif = stok bertambah, negatif = stok berkurang.
+ * Field relasi hanya dikirim jika relasinya sudah di-load.
  */
 class StockMovementResource extends JsonResource
 {
@@ -36,12 +34,72 @@ class StockMovementResource extends JsonResource
                 'sku' => $product->sku,
                 'name' => $product->name,
                 'unit' => $product->unit,
+                'current_stock' => $product->current_stock,
+                'is_archived' => $product->trashed(),
             ]),
             'created_by' => $this->whenLoaded('creator', fn ($creator) => [
                 'id' => $creator->id,
                 'name' => $creator->name,
             ]),
             'created_at' => $this->created_at->toIso8601String(),
+            'source' => $this->when(
+                $this->relationLoaded('purchaseOrder') && $this->relationLoaded('sale'),
+                fn () => $this->source(),
+            ),
+            // Baris pembalikan: transaksi asli yang dibatalkan.
+            'reversed_movement' => $this->whenLoaded('reversedMovement', fn ($original) => [
+                'id' => $original->id,
+                'type' => [
+                    'value' => $original->type->value,
+                    'label' => $original->type->label(),
+                ],
+                'movement_date' => $original->movement_date->toDateString(),
+            ]),
+            // Transaksi yang sudah dibatalkan: alasan, oleh siapa, dan kapan.
+            'reversal' => $this->whenLoaded('reversal', fn ($reversal) => [
+                'id' => $reversal->id,
+                'notes' => $reversal->notes,
+                'created_by' => [
+                    'id' => $reversal->creator->id,
+                    'name' => $reversal->creator->name,
+                ],
+                'created_at' => $reversal->created_at->toIso8601String(),
+            ]),
+            'can_reverse' => $this->when(
+                $this->relationLoaded('product') && $this->relationLoaded('reversal'),
+                fn () => $this->canReverse($request),
+            ),
         ];
+    }
+
+    // Pembelian atau penjualan asal; null untuk stok masuk/keluar manual.
+    private function source(): ?array
+    {
+        if ($this->purchaseOrder) {
+            return [
+                'type' => 'purchase',
+                'id' => $this->purchaseOrder->id,
+                'number' => $this->purchaseOrder->po_number,
+            ];
+        }
+
+        if ($this->sale) {
+            return [
+                'type' => 'sale',
+                'id' => $this->sale->id,
+                'number' => $this->sale->sale_number,
+            ];
+        }
+
+        return null;
+    }
+
+    // Aturan sama dengan endpoint reverse. Stok minus baru dicek saat pembatalan diproses.
+    private function canReverse(Request $request): bool
+    {
+        return $this->type->isReversibleFromHistory()
+            && $this->reversal === null
+            && ! $this->product->trashed()
+            && $request->user()->can('stock.reverse');
     }
 }

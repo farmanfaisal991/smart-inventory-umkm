@@ -17,4 +17,12 @@ body:
     \    \"idempotency_key\": \"{{$guid}}\"\r
 
     }"
+scripts:
+  - type: afterResponse
+    code: |-
+      // Simpan id transaksi untuk request "Batalkan transaksi stok".
+      if (pm.response.code === 201) {
+          pm.collectionVariables.set('movement_id', pm.response.json().data.id);
+      }
+    language: text/javascript
 order: 20000

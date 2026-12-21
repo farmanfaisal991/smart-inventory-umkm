@@ -27,4 +27,10 @@ enum MovementType: string
             self::Reversal => 'Pembalikan',
         };
     }
+
+    // Pembelian, penjualan, dan opname dibatalkan dari dokumennya, bukan dari riwayat stok.
+    public function isReversibleFromHistory(): bool
+    {
+        return in_array($this, [self::Initial, self::In, self::Out], true);
+    }
 }

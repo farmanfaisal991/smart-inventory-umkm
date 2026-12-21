@@ -63,8 +63,10 @@ Route::prefix('v1')->group(function () {
                     ->withTrashed();
             });
 
+            // Riwayat untuk staff hanya berisi transaksinya sendiri (lihat StockMovementController).
             Route::middleware('can:stock.record')->group(function () {
                 Route::get('/stock-reasons', [StockMovementController::class, 'reasons']);
+                Route::get('/stock-movements', [StockMovementController::class, 'index']);
                 Route::post('/stock-movements', [StockMovementController::class, 'store']);
             });
 

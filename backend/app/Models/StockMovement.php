@@ -6,7 +6,10 @@ use App\Enums\MovementType;
 use App\Enums\StockInReason;
 use App\Enums\StockOutReason;
 use App\Models\Concerns\BelongsToBusiness;
+use App\Support\LikePattern;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -104,5 +107,28 @@ class StockMovement extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    // Staff hanya melihat pergerakan yang ia catat sendiri.
+    #[Scope]
+    protected function visibleTo(Builder $query, User $user): void
+    {
+        if (! $user->can('stock.history.view_all')) {
+            $query->where('created_by', $user->id);
+        }
+    }
+
+    // Cari nama atau SKU produk, termasuk produk yang diarsipkan.
+    #[Scope]
+    protected function searchProduct(Builder $query, string $term): void
+    {
+        $pattern = LikePattern::contains($term);
+
+        $query->whereHas('product', function (Builder $query) use ($pattern) {
+            $query->where(function (Builder $query) use ($pattern) {
+                $query->where('name', 'like', $pattern)
+                    ->orWhere('sku', 'like', $pattern);
+            });
+        });
     }
 }

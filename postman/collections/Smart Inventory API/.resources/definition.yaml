@@ -2,6 +2,7 @@ $kind: collection
 variables:
   base_url: ""
   token: ""
+  movement_id: ""
 scripts:
   - type: http:beforeRequest
     code: "pm.request.headers.upsert({\r

@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{base_url}}/stock-movements/{{movement_id}}/reverse"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "notes": "Salah catat jumlah"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      // Kirim pertama: 201. Kirim lagi untuk transaksi yang sama: 409.
+      if (pm.response.code === 409) {
+          pm.test('Sudah dibatalkan sebelumnya (409)', () => {
+              pm.response.to.have.status(409);
+          });
+      } else {
+          pm.test('Transaksi dibatalkan (201)', () => {
+              pm.response.to.have.status(201);
+              pm.expect(pm.response.json().data.type.value).to.eql('reversal');
+          });
+      }
+    language: text/javascript
+order: 31000

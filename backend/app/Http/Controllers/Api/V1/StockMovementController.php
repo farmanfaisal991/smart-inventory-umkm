@@ -6,6 +6,7 @@ use App\Enums\MovementType;
 use App\Enums\StockInReason;
 use App\Enums\StockOutReason;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StockMovementIndexRequest;
 use App\Http\Requests\StockMovementRequest;
 use App\Http\Resources\StockMovementResource;
 use App\Models\Product;
@@ -15,18 +16,70 @@ use App\Services\StockService;
 use Brick\Math\BigDecimal;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
- * Stok masuk, stok keluar, dan pembatalan (pembalikan) transaksi stok.
+ * Riwayat, stok masuk/keluar, dan pembatalan transaksi stok.
  *
  * Semua perubahan stok melewati StockService. Pergerakan milik bisnis lain
  * menghasilkan 404 melalui route model binding (BelongsToBusiness).
  */
 class StockMovementController extends Controller
 {
-    // Jenis yang dapat dibatalkan di sini. Pembelian, penjualan, dan stock opname memiliki alur
-    // pembatalan sendiri.
-    private const REVERSIBLE_TYPES = [MovementType::Initial, MovementType::In, MovementType::Out];
+    /**
+     * GET /api/v1/stock-movements
+     *
+     * Urut dari yang terakhir dicatat (bukan tanggal kejadian) agar stok sebelum/sesudah
+     * tetap berurutan walaupun tanggalnya diisi mundur.
+     */
+    public function index(StockMovementIndexRequest $request): AnonymousResourceCollection
+    {
+        $filters = $request->safe();
+        $user = $request->user();
+
+        $query = StockMovement::query()
+            ->visibleTo($user)
+            ->with([
+                'product',
+                'creator',
+                'purchaseOrder:id,po_number',
+                'sale:id,sale_number',
+                'reversedMovement',
+                'reversal.creator',
+            ]);
+
+        if ($filters->filled('product_id')) {
+            $query->where('product_id', $filters->integer('product_id'));
+        }
+
+        if ($filters->filled('search')) {
+            $query->searchProduct($filters->input('search'));
+        }
+
+        if ($filters->filled('type')) {
+            $query->where('type', $filters->input('type'));
+        }
+
+        if ($filters->filled('date_from')) {
+            $query->where('movement_date', '>=', $filters->input('date_from'));
+        }
+
+        if ($filters->filled('date_to')) {
+            $query->where('movement_date', '<=', $filters->input('date_to'));
+        }
+
+        // Staff sudah dibatasi visibleTo, jadi filter ini hanya untuk owner/admin.
+        if ($filters->filled('user_id') && $user->can('stock.history.view_all')) {
+            $query->where('created_by', $filters->integer('user_id'));
+        }
+
+        $movements = $query
+            ->orderByDesc('id')
+            ->paginate($filters->integer('per_page', 15))
+            ->withQueryString();
+
+        return StockMovementResource::collection($movements);
+    }
 
     /**
      * GET /api/v1/stock-reasons
@@ -103,7 +156,7 @@ class StockMovementController extends Controller
             ['notes' => 'alasan pembatalan'],
         );
 
-        if (! in_array($movement->type, self::REVERSIBLE_TYPES, true)) {
+        if (! $movement->type->isReversibleFromHistory()) {
             return response()->json([
                 'message' => "Transaksi {$movement->type->label()} tidak dapat dibatalkan dari riwayat stok.",
             ], 422);
