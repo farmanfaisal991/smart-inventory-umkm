@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useSearchParams } from "react-router";
+import { useLocation, useSearchParams } from "react-router";
 import { fetchSales, saleListKey } from "../../api/sales";
+import Button from "../../components/ui/Button";
 import ErrorState from "../../components/ui/ErrorState";
 import LoadingState from "../../components/ui/LoadingState";
 import PageHeader from "../../components/ui/PageHeader";
@@ -49,6 +50,7 @@ function SalesPage() {
   const { can, business } = useAuth();
   const canViewAll = can("sales.view_all");
   const today = todayInTimeZone(business.timezone);
+  const location = useLocation();
 
   const filters = Object.fromEntries(
     FILTER_KEYS.map((key) => [key, searchParams.get(key) ?? ""]),
@@ -114,6 +116,15 @@ function SalesPage() {
             : "Nota penjualan yang Anda catat. Stok berkurang saat nota disimpan."
         }
       />
+
+      <div className="mb-4 sm:w-48">
+        <Button
+          to="/sales/new"
+          state={{ from: `${location.pathname}${location.search}` }}
+        >
+          Catat penjualan
+        </Button>
+      </div>
 
       <SaleFilters
         filters={filters}

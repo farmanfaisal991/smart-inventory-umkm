@@ -49,9 +49,27 @@ function SelectedProduct({ product, onClear }) {
   );
 }
 
+// Teks pengganti stok untuk produk yang tidak bisa dipilih; null jika bisa dipilih.
+function unavailableLabel(product, addedIds, requireStock) {
+  if (addedIds.includes(product.id)) {
+    return "Sudah ditambahkan";
+  }
+
+  if (requireStock && Number(product.current_stock) <= 0) {
+    return "Stok habis";
+  }
+
+  return null;
+}
+
 // Kotak pencarian dan daftar produk aktif (produk nonaktif dan arsip tidak ditampilkan).
-// Dipakai juga di form pembelian: produk di addedIds sudah ada di daftar barang.
-export function ProductSearch({ onSelect, addedIds = [] }) {
+// Dipakai juga di form pembelian dan penjualan: produk di addedIds sudah ada di daftar
+// barang; requireStock membuat produk berstok 0 tidak bisa dipilih (penjualan).
+export function ProductSearch({
+  onSelect,
+  addedIds = [],
+  requireStock = false,
+}) {
   const [search, setSearch] = useState("");
   const params = { status: "active", per_page: RESULT_LIMIT };
 
@@ -100,31 +118,40 @@ export function ProductSearch({ onSelect, addedIds = [] }) {
           aria-label="Pilih produk"
           className={`divide-y divide-stone-200 rounded-md border border-stone-200 transition-opacity ${productsQuery.isPlaceholderData ? "opacity-60" : ""}`}
         >
-          {products.map((product) => (
-            <li key={product.id}>
-              <button
-                type="button"
-                onClick={() => onSelect(product)}
-                disabled={addedIds.includes(product.id)}
-                className={ROW_CLASS}
-              >
-                <ProductThumbnail src={product.image_url} className="size-10" />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium text-stone-900">
-                    {product.name}
+          {products.map((product) => {
+            const unavailable = unavailableLabel(
+              product,
+              addedIds,
+              requireStock,
+            );
+
+            return (
+              <li key={product.id}>
+                <button
+                  type="button"
+                  onClick={() => onSelect(product)}
+                  disabled={unavailable !== null}
+                  className={ROW_CLASS}
+                >
+                  <ProductThumbnail
+                    src={product.image_url}
+                    className="size-10"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium text-stone-900">
+                      {product.name}
+                    </span>
+                    <span className="block truncate text-xs text-stone-500">
+                      {product.sku}
+                    </span>
                   </span>
-                  <span className="block truncate text-xs text-stone-500">
-                    {product.sku}
+                  <span className="shrink-0 text-sm text-stone-600">
+                    {unavailable ?? stockText(product)}
                   </span>
-                </span>
-                <span className="shrink-0 text-sm text-stone-600">
-                  {addedIds.includes(product.id)
-                    ? "Sudah ditambahkan"
-                    : stockText(product)}
-                </span>
-              </button>
-            </li>
-          ))}
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
 

@@ -237,6 +237,7 @@ function SaleDetailPage() {
   // Kembali ke daftar beserta filter terakhir; jika dibuka langsung, ke /sales.
   const backTo = location.state?.from ?? "/sales";
   const notice = location.state?.notice;
+  const justCreated = location.state?.created === true;
 
   const saleQuery = useQuery({
     queryKey: saleDetailKey(saleId),
@@ -262,8 +263,15 @@ function SaleDetailPage() {
       <BackLink to={backTo}>Daftar penjualan</BackLink>
 
       {notice && (
-        <div className="mb-4">
+        <div className="mb-4 space-y-3">
           <Alert type="success">{notice}</Alert>
+          {justCreated && (
+            <div className="sm:w-48">
+              <Button to="/sales/new" state={{ from: backTo }} replace>
+                Catat penjualan lagi
+              </Button>
+            </div>
+          )}
         </div>
       )}
 

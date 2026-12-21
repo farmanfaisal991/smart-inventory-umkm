@@ -27,6 +27,7 @@ import PurchaseCreatePage from "./pages/purchases/PurchaseCreatePage";
 import PurchaseEditPage from "./pages/purchases/PurchaseEditPage";
 import SalesPage from "./pages/sales/SalesPage";
 import SaleDetailPage from "./pages/sales/SaleDetailPage";
+import SaleCreatePage from "./pages/sales/SaleCreatePage";
 
 // route sementara
 const UPCOMING_PAGES = [
@@ -105,6 +106,7 @@ function App() {
 
               <Route element={<PermissionRoute permission="sales.record" />}>
                 <Route path="/sales" element={<SalesPage />} />
+                <Route path="/sales/new" element={<SaleCreatePage />} />
                 <Route path="/sales/:saleId" element={<SaleDetailPage />} />
               </Route>
 

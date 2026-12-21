@@ -27,6 +27,13 @@ export async function fetchSale(id, signal) {
   return response.data.data;
 }
 
+// Respons: { message, data }. 201 jika nota baru dibuat; 200 jika idempotency_key sudah
+// pernah dipakai (nota lama dikembalikan tanpa mengurangi stok lagi).
+export async function createSale(payload) {
+  const response = await apiClient.post("/sales", payload);
+  return response.data;
+}
+
 // Respons: { message, data }. 409 jika nota sudah dibatalkan; 422 jika ada produk di nota
 // yang sudah diarsipkan.
 export async function cancelSale(id, reason) {
