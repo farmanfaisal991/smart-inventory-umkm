@@ -79,7 +79,7 @@ class StockMovementController extends Controller
 
         ActivityLogger::log(
             "stock.{$type->value}",
-            'Mencatat ' . lcfirst($type->label()) . " {$product->name} sebanyak {$product->formatQuantity($quantity)}",
+            'Mencatat '.lcfirst($type->label())." {$product->name} sebanyak {$product->formatQuantity($quantity)}",
             $movement,
         );
 
@@ -121,8 +121,8 @@ class StockMovementController extends Controller
 
         ActivityLogger::log(
             'stock.reversed',
-            'Membatalkan ' . lcfirst($movement->type->label())
-                . " {$product->name} sebanyak {$product->formatQuantity($movement->quantity_change)}",
+            'Membatalkan '.lcfirst($movement->type->label())
+                ." {$product->name} sebanyak {$product->formatQuantity($movement->quantity_change)}",
             $reversal,
         );
 
@@ -136,7 +136,7 @@ class StockMovementController extends Controller
     private function options(array $cases): array
     {
         return array_map(
-            fn($case) => ['value' => $case->value, 'label' => $case->label()],
+            fn ($case) => ['value' => $case->value, 'label' => $case->label()],
             $cases,
         );
     }
