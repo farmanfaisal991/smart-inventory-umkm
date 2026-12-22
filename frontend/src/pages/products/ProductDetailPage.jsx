@@ -15,6 +15,7 @@ import { formatCurrency, formatQuantity } from "../../utils/format";
 import ArchiveProductConfirm from "./ArchiveProductConfirm";
 import ProductImageCard from "./ProductImageCard";
 import ProductStatusBadges from "./ProductStatusBadges";
+import ProductStockHistory from "./ProductStockHistory";
 
 const SECTION_CLASS = "rounded-lg border border-stone-200 p-4";
 
@@ -29,12 +30,14 @@ function DetailItem({ label, children }) {
 
 // actions: tombol di bawah judul (Ubah dan Arsipkan); kosong untuk staff.
 // stockActions: tombol Stok masuk/keluar di kotak stok (izin stock.record).
+// showHistory: riwayat stok terbaru di bawah rincian (izin stock.record).
 function ProductDetail({
   product,
   showCost,
   canManage,
   actions,
   stockActions,
+  showHistory,
 }) {
   return (
     <>
@@ -46,7 +49,7 @@ function ProductDetail({
       {actions}
 
       <div className="grid gap-4 md:grid-cols-3">
-        {/* Kolom kiri: gambar dan stok; kolom kanan (desktop): rincian */}
+        {/* Kolom kiri: gambar dan stok; kolom kanan (desktop): rincian dan riwayat stok */}
         <div className="space-y-4">
           <ProductImageCard product={product} canManage={canManage} />
 
@@ -68,35 +71,41 @@ function ProductDetail({
           </section>
         </div>
 
-        <section className={`${SECTION_CLASS} md:col-span-2 md:self-start`}>
-          <h2 className="text-sm text-stone-500">Rincian</h2>
-          <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-            <DetailItem label="Kategori">
-              {product.category?.name ?? "Tanpa kategori"}
-            </DetailItem>
-            <DetailItem label="Satuan">{product.unit}</DetailItem>
-            <DetailItem label="Harga jual">
-              {formatCurrency(product.selling_price)}
-            </DetailItem>
-            {showCost && (
-              <DetailItem label="Harga beli">
-                {formatCurrency(product.purchase_price)}
+        <div className="space-y-4 md:col-span-2">
+          <section className={SECTION_CLASS}>
+            <h2 className="text-sm text-stone-500">Rincian</h2>
+            <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+              <DetailItem label="Kategori">
+                {product.category?.name ?? "Tanpa kategori"}
               </DetailItem>
-            )}
-            <DetailItem label="Status produk">
-              {product.is_active ? "Aktif" : "Nonaktif"}
-            </DetailItem>
-          </dl>
+              <DetailItem label="Satuan">{product.unit}</DetailItem>
+              <DetailItem label="Harga jual">
+                {formatCurrency(product.selling_price)}
+              </DetailItem>
+              {showCost && (
+                <DetailItem label="Harga beli">
+                  {formatCurrency(product.purchase_price)}
+                </DetailItem>
+              )}
+              <DetailItem label="Status produk">
+                {product.is_active ? "Aktif" : "Nonaktif"}
+              </DetailItem>
+            </dl>
 
-          {product.description && (
-            <div className="mt-4 border-t border-stone-200 pt-4 text-sm">
-              <h3 className="text-stone-500">Deskripsi</h3>
-              <p className="mt-1 whitespace-pre-line text-stone-800">
-                {product.description}
-              </p>
-            </div>
+            {product.description && (
+              <div className="mt-4 border-t border-stone-200 pt-4 text-sm">
+                <h3 className="text-stone-500">Deskripsi</h3>
+                <p className="mt-1 whitespace-pre-line text-stone-800">
+                  {product.description}
+                </p>
+              </div>
+            )}
+          </section>
+
+          {showHistory && (
+            <ProductStockHistory product={product} className={SECTION_CLASS} />
           )}
-        </section>
+        </div>
       </div>
     </>
   );
@@ -202,6 +211,7 @@ function ProductDetailPage() {
           canManage={can("products.manage")}
           actions={actions}
           stockActions={stockActions}
+          showHistory={can("stock.record")}
         />
       )}
 
