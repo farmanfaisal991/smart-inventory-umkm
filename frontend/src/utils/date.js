@@ -1,13 +1,26 @@
-// tanggal
-export function todayInTimeZone(timeZone) {
+// Tanggal YYYY-MM-DD dari waktu ISO, menurut zona waktu toko.
+export function dateInTimeZone(dateTime, timeZone) {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).formatToParts(new Date());
+  }).formatToParts(new Date(dateTime));
   const part = (type) => parts.find((item) => item.type === type).value;
   return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
+export function todayInTimeZone(timeZone) {
+  return dateInTimeZone(new Date(), timeZone);
+}
+
+// "2026-12-16T07:09:11+00:00" -> "14.09" pada zona waktu toko.
+export function formatTime(isoDateTime, timeZone) {
+  return new Intl.DateTimeFormat("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone,
+  }).format(new Date(isoDateTime));
 }
 
 export function addDays(isoDate, days) {

@@ -28,11 +28,11 @@ import PurchaseEditPage from "./pages/purchases/PurchaseEditPage";
 import SalesPage from "./pages/sales/SalesPage";
 import SaleDetailPage from "./pages/sales/SaleDetailPage";
 import SaleCreatePage from "./pages/sales/SaleCreatePage";
+import MovementsPage from "./pages/movements/MovementsPage";
 
 // route sementara
 const UPCOMING_PAGES = [
   { path: "/reports", title: "Laporan", permission: "reports.view" },
-  { path: "/movements", title: "Riwayat Stok", permission: "stock.record" },
   { path: "/opname", title: "Stock Opname", permission: "opname.manage" },
   { path: "/users", title: "Pengguna", permission: "users.manage" },
   {
@@ -102,6 +102,7 @@ function App() {
                   path="/stock/out"
                   element={<StockMovementPage key="out" type="out" />}
                 />
+                <Route path="/movements" element={<MovementsPage />} />
               </Route>
 
               <Route element={<PermissionRoute permission="sales.record" />}>

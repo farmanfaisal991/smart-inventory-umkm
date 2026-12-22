@@ -2,6 +2,7 @@ import {
   ChevronRight,
   PackageMinus,
   PackagePlus,
+  History,
   ReceiptText,
   ShoppingCart,
 } from "lucide-react";
@@ -92,6 +93,18 @@ function StockPage() {
           icon={PackageMinus}
           title="Stok keluar"
           description="Barang rusak, kedaluwarsa, hilang, dipakai sendiri, dan lainnya."
+        />
+        <ActionTile
+          to="/movements"
+          icon={History}
+          title="Riwayat stok"
+          description="Semua perubahan stok: siapa, kapan, dan berapa."
+        />
+        <ActionTile
+          to="/movements"
+          icon={History}
+          title="Aninim"
+          description="Menyusul..."
         />
       </div>
 
