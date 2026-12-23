@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\ProductImageController;
@@ -33,6 +34,7 @@ Route::prefix('v1')->group(function () {
 
         // Seluruh endpoint data tenant wajib berada di grup ini.
         Route::middleware('business')->group(function () {
+            Route::get('/dashboard', DashboardController::class)->middleware('can:dashboard.view');
             Route::get('/auth/me', [AuthController::class, 'me']);
 
             Route::middleware('can:categories.view')->group(function () {

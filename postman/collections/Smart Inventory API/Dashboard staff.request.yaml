@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{base_url}}/dashboard"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', () => {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test('Staff tidak menerima nilai persediaan, arus barang, dan pembelian', () => {
+          const data = pm.response.json().data;
+          pm.expect(data.stock).to.not.have.property('inventory_value');
+          pm.expect(data).to.not.have.property('movements');
+          pm.expect(data).to.not.have.property('purchases');
+      });
+
+      pm.test('Staff tetap menerima ringkasan stok dan penjualan hari ini', () => {
+          const data = pm.response.json().data;
+          pm.expect(data.stock.product_count).to.be.a('number');
+          pm.expect(data.sales_today.count).to.be.a('number');
+      });
+    language: text/javascript
+order: 32500
