@@ -6,18 +6,10 @@ import LoadingState from "../../components/ui/LoadingState";
 import TextLink from "../../components/ui/TextLink";
 import useAuth from "../../hooks/useAuth";
 import { formatDate } from "../../utils/date";
-import { formatQuantity } from "../../utils/format";
 import MovementChange from "../movements/MovementChange";
+import { movementTitle, stockRange } from "../movements/movementText";
 
 const RECENT_LIMIT = 10;
-
-// Mis. "Stok keluar · Rusak / cacat" atau "Pembalikan · Penjualan".
-function movementTitle(movement) {
-  const detail =
-    movement.reason?.label ?? movement.reversed_movement?.type.label;
-
-  return detail ? `${movement.type.label} · ${detail}` : movement.type.label;
-}
 
 // Tanggal, nomor nota/PO bila ada, lalu pencatat (hanya owner dan admin).
 function movementMeta(movement, showCreator) {
@@ -31,8 +23,6 @@ function movementMeta(movement, showCreator) {
 }
 
 function HistoryItem({ movement, unit, showCreator }) {
-  const stockRange = `${formatQuantity(movement.stock_before)} → ${formatQuantity(movement.stock_after)}`;
-
   return (
     <li className="flex items-start justify-between gap-3 py-3 last:pb-0">
       <div className="min-w-0 text-sm">
@@ -55,7 +45,7 @@ function HistoryItem({ movement, unit, showCreator }) {
       </div>
       <div className="shrink-0 text-right text-sm">
         <MovementChange quantity={movement.quantity_change} unit={unit} />
-        <p className="mt-0.5 text-xs text-stone-500">{stockRange}</p>
+        <p className="mt-0.5 text-xs text-stone-500">{stockRange(movement)}</p>
       </div>
     </li>
   );

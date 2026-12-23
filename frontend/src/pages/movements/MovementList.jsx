@@ -47,7 +47,7 @@ function recordedText(movement, showCreator, timeZone) {
 }
 
 // Produk diarsipkan tidak ditautkan karena halaman detailnya tidak tersedia.
-function ProductName({ product }) {
+export function ProductName({ product }) {
   if (product.is_archived) {
     return (
       <>

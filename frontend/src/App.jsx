@@ -1,7 +1,7 @@
 import { BrowserRouter, Route, Routes } from "react-router";
 import AuthProvider from "./context/AuthProvider";
 import AppLayout from "./layouts/AppLayout";
-import DashboardPage from "./pages/DashboardPage";
+import DashboardPage from "./pages/dashboard/DashboardPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import PlaceholderPage from "./pages/PlaceholderPage";
 import LoginPage from "./pages/auth/LoginPage";

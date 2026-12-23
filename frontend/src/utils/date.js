@@ -42,6 +42,15 @@ export function formatDate(isoDate) {
   return dateFormatter.format(new Date(`${isoDate}T00:00:00Z`));
 }
 
+// "2026-12-01" -> "Desember 2026".
+export function formatMonth(isoDate) {
+  return new Intl.DateTimeFormat("id-ID", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${isoDate}T00:00:00Z`));
+}
+
 // "2026-12-16T07:09:11+00:00" -> "16 Des 2026, 14.09" pada zona waktu toko.
 export function formatDateTime(isoDateTime, timeZone) {
   return new Intl.DateTimeFormat("id-ID", {
