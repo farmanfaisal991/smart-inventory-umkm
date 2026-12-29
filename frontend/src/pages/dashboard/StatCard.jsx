@@ -2,15 +2,15 @@ import { Link } from "react-router";
 
 const CARD_CLASS = "block rounded-lg border border-stone-200 px-4 py-3";
 
-//warna angka unutk kondisi yang perlu perhatian
+// Warna angka untuk kondisi yang perlu perhatian.
 const VALUE_TONES = {
   neutral: "text-stone-900",
   warning: "text-amber-700",
   danger: "text-red-700",
 };
 
-//kartu angka ringkasan; jika  'to' diisi ,seluruuh kartu menjadi tautan.
-function startCard({
+// Kartu angka ringkasan; jika `to` diisi, seluruh kartu menjadi tautan.
+function StatCard({
   label,
   value,
   caption,
@@ -46,4 +46,4 @@ function startCard({
   return <div className={`${CARD_CLASS} ${className}`}>{content}</div>;
 }
 
-export default startCard;
+export default StatCard;

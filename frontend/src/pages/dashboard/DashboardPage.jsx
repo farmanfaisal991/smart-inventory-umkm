@@ -5,6 +5,7 @@ import LoadingState from "../../components/ui/LoadingState";
 import PageHeader from "../../components/ui/PageHeader";
 import useAuth from "../../hooks/useAuth";
 import { formatCurrency, formatQuantity } from "../../utils/format";
+import MovementChart from "./MovementChart";
 import PurchaseSummary from "./PurchaseSummary";
 import RecentActivity from "./RecentActivity";
 import RestockList from "./RestockList";
@@ -183,14 +184,20 @@ function DashboardPage() {
               )}
             </div>
 
-            {can("stock.record") && (
-              <div className="space-y-4 lg:col-span-2">
+            <div className="space-y-4 lg:col-span-2">
+              {data.movements && (
+                <MovementChart
+                  className={PANEL_CLASS}
+                  movements={data.movements}
+                />
+              )}
+              {can("stock.record") && (
                 <RecentActivity
                   className={PANEL_CLASS}
                   showCreator={can("stock.history.view_all")}
                 />
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </>
       )}
