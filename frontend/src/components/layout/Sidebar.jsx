@@ -17,17 +17,33 @@ function navLinkClass({ isActive }) {
   ].join(" ");
 }
 
+function profileLinkClass({ isActive }) {
+  return [
+    "block rounded-md px-3 py-2 transition-colors",
+    isActive ? "bg-stone-200/70" : "hover:bg-stone-200/40",
+  ].join(" ");
+}
+
 function Sidebar() {
   const { user, business, role, can } = useAuth();
   const sections = getVisibleSections(can);
 
   return (
     <aside className={SIDEBAR_CLASS}>
-      <div className="px-6 pt-6 pb-5">
-        <p className="text-xs text-stone-500">Smart Inventory</p>
-        <p className="mt-1 truncate text-sm font-semibold text-stone-900">
-          {business.name}
-        </p>
+      <div className="flex items-center gap-3 px-6 pt-6 pb-5">
+        {business.logo_url && (
+          <img
+            src={business.logo_url}
+            alt=""
+            className="size-9 shrink-0 rounded-md border border-stone-200 bg-white object-contain"
+          />
+        )}
+        <div className="min-w-0">
+          <p className="text-xs text-stone-500">Smart Inventory</p>
+          <p className="mt-1 truncate text-sm font-semibold text-stone-900">
+            {business.name}
+          </p>
+        </div>
       </div>
 
       <nav
@@ -55,12 +71,16 @@ function Sidebar() {
         ))}
       </nav>
 
-      <div className="border-t border-stone-200 px-6 py-4">
-        <p className="truncate text-sm font-medium text-stone-900">
-          {user.name}
-        </p>
-        <p className="mt-0.5 text-xs text-stone-500">{role.label}</p>
-        <div className="mt-3">
+      <div className="border-t border-stone-200 px-3 py-4">
+        <NavLink to="/profile" className={profileLinkClass}>
+          <span className="block truncate text-sm font-medium text-stone-900">
+            {user.name}
+          </span>
+          <span className="mt-0.5 block text-xs text-stone-500">
+            {role.label} · Profil saya
+          </span>
+        </NavLink>
+        <div className="mt-3 px-3">
           <LogoutButton />
         </div>
       </div>

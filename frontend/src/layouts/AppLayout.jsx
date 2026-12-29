@@ -16,7 +16,14 @@ function AppLayout() {
       <Sidebar />
 
       <div className="lg:pl-60">
-        <header className="border-b border-stone-200 px-4 py-3 sm:px-6 lg:hidden">
+        <header className="flex items-center gap-2 border-b border-stone-200 px-4 py-3 sm:px-6 lg:hidden">
+          {business.logo_url && (
+            <img
+              src={business.logo_url}
+              alt=""
+              className="size-7 shrink-0 rounded border border-stone-200 bg-white object-contain"
+            />
+          )}
           <p className="truncate text-sm font-semibold text-stone-900">
             {business.name}
           </p>

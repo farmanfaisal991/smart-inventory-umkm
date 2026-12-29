@@ -23,15 +23,24 @@ function MenuPage() {
     <>
       <PageHeader title="Menu" />
 
-      <div className="rounded-lg border border-stone-200 px-4 py-3">
-        <p className="truncate text-sm font-medium text-stone-900">
-          {user.name}
-        </p>
-        <p className="truncate text-sm text-stone-500">{user.email}</p>
-        <p className="mt-2 text-xs text-stone-500">
-          {role.label} · {business.name}
-        </p>
-      </div>
+      <Link
+        to="/profile"
+        className="flex items-center gap-3 rounded-lg border border-stone-200 px-4 py-3 transition-colors hover:bg-stone-200/40"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-medium text-stone-900">
+            {user.name}
+          </span>
+          <span className="block truncate text-sm text-stone-500">
+            {user.email}
+          </span>
+          <span className="mt-2 block text-xs text-stone-500">
+            {role.label} · {business.name}
+          </span>
+        </span>
+        <span className="shrink-0 text-sm text-stone-500">Profil</span>
+        <ChevronRight size={16} aria-hidden="true" className="text-stone-400" />
+      </Link>
 
       {sections.map((section) => (
         <section key={section.id} className="mt-6">

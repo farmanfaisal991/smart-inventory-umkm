@@ -1,15 +1,22 @@
 <?php
 
+use App\Http\Controllers\Api\V1\ActivityLogController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BusinessController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\MemberController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\ProductImageController;
+use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\PurchaseOrderController;
+use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\SaleController;
 use App\Http\Controllers\Api\V1\StockMovementController;
+use App\Http\Controllers\Api\V1\StockOpnameController;
 use App\Http\Controllers\Api\V1\SupplierController;
+use App\Services\ReportService;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -36,6 +43,10 @@ Route::prefix('v1')->group(function () {
         Route::middleware('business')->group(function () {
             Route::get('/dashboard', DashboardController::class)->middleware('can:dashboard.view');
             Route::get('/auth/me', [AuthController::class, 'me']);
+            Route::put('/auth/profile', [ProfileController::class, 'update']);
+            // Dibatasi agar password saat ini tidak bisa ditebak berulang kali.
+            Route::put('/auth/password', [ProfileController::class, 'password'])->middleware('throttle:6,1');
+            Route::get('/business', [BusinessController::class, 'show']);
 
             Route::middleware('can:categories.view')->group(function () {
                 Route::get('/categories', [CategoryController::class, 'index']);
@@ -94,8 +105,43 @@ Route::prefix('v1')->group(function () {
                 Route::post('/sales/{sale}/cancel', [SaleController::class, 'cancel']);
             });
 
+            // Laporan pembelian juga memerlukan reports.purchases (diperiksa di ReportController).
+            Route::middleware('can:reports.view')->group(function () {
+                Route::get('/reports/{type}', [ReportController::class, 'show'])
+                    ->whereIn('type', ReportService::TYPES);
+                Route::get('/reports/{type}/export', [ReportController::class, 'export'])
+                    ->whereIn('type', ReportService::TYPES);
+            });
+
+            // Draft boleh diubah atau dihapus; opname selesai tetap tersimpan (lihat StockOpnameService).
+            Route::middleware('can:opname.manage')->group(function () {
+                Route::get('/stock-opnames', [StockOpnameController::class, 'index']);
+                Route::post('/stock-opnames', [StockOpnameController::class, 'store']);
+                Route::get('/stock-opnames/{stockOpname}', [StockOpnameController::class, 'show']);
+                Route::put('/stock-opnames/{stockOpname}', [StockOpnameController::class, 'update']);
+                Route::post('/stock-opnames/{stockOpname}/complete', [StockOpnameController::class, 'complete']);
+                Route::delete('/stock-opnames/{stockOpname}', [StockOpnameController::class, 'destroy']);
+            });
+
             Route::middleware('can:stock.reverse')->group(function () {
                 Route::post('/stock-movements/{movement}/reverse', [StockMovementController::class, 'reverse']);
+            });
+
+            Route::middleware('can:business.manage')->group(function () {
+                Route::put('/business', [BusinessController::class, 'update']);
+                Route::post('/business/logo', [BusinessController::class, 'storeLogo']);
+                Route::delete('/business/logo', [BusinessController::class, 'destroyLogo']);
+            });
+
+            // User bukan data tenant; keanggotaan dicari lewat toko aktif (lihat MemberController).
+            Route::middleware('can:users.manage')->group(function () {
+                Route::get('/users', [MemberController::class, 'index']);
+                Route::post('/users', [MemberController::class, 'store']);
+                Route::put('/users/{user}', [MemberController::class, 'update']);
+            });
+
+            Route::middleware('can:activity_logs.view')->group(function () {
+                Route::get('/activity-logs', [ActivityLogController::class, 'index']);
             });
 
             Route::middleware('can:suppliers.manage')->group(function () {

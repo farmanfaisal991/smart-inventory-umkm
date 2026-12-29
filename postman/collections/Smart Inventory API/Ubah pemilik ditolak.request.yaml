@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{base_url}}/users/{{owner_id}}"
+method: PUT
+body:
+  type: json
+  content: |-
+    {
+      "is_active": false
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Ditolak dengan status 422', () => {
+          pm.response.to.have.status(422);
+      });
+
+      pm.test('Pesan pemilik terkunci', () => {
+          pm.expect(pm.response.json().message).to.eql('Role dan status pemilik toko tidak dapat diubah.');
+      });
+    language: text/javascript
+order: 35300

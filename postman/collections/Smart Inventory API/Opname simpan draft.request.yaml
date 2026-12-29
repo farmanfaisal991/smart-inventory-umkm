@@ -1,0 +1,35 @@
+$kind: http-request
+url: "{{base_url}}/stock-opnames"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+      "notes": "Hitung rak minyak",
+      "items": [
+        {
+          "product_id": 3,
+          "system_stock": {{opname_system_stock}},
+          "physical_stock": {{opname_physical_stock}},
+          "reason": "1 pouch bocor"
+        }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201', () => {
+          pm.response.to.have.status(201);
+      });
+
+      pm.test('Tersimpan sebagai draft', () => {
+          const data = pm.response.json().data;
+          pm.expect(data.status.value).to.eql('draft');
+          pm.expect(data.opname_number).to.match(/^OPN-\d{6}-\d{4}$/);
+      });
+
+      if (pm.response.code === 201) {
+          pm.collectionVariables.set('opname_id', pm.response.json().data.id);
+      }
+    language: text/javascript
+order: 33100

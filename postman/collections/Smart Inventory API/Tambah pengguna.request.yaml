@@ -1,0 +1,31 @@
+$kind: http-request
+url: "{{base_url}}/users"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+      "name": "Rina Wulandari",
+      "email": "rina.{{$timestamp}}@berkah.test",
+      "password": "rahasia123",
+      "password_confirmation": "rahasia123",
+      "role": "staff"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201', () => {
+          pm.response.to.have.status(201);
+      });
+
+      pm.test('Anggota baru berperan Staf dan aktif', () => {
+          const data = pm.response.json().data;
+          pm.expect(data.role.value).to.eql('staff');
+          pm.expect(data.is_active).to.eql(true);
+      });
+
+      if (pm.response.code === 201) {
+          pm.collectionVariables.set('member_id', pm.response.json().data.id);
+      }
+    language: text/javascript
+order: 35100

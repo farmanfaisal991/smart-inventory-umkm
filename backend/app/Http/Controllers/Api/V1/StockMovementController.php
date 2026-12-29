@@ -44,6 +44,7 @@ class StockMovementController extends Controller
                 'creator',
                 'purchaseOrder:id,po_number',
                 'sale:id,sale_number',
+                'stockOpname:id,opname_number',
                 'reversedMovement',
                 'reversal.creator',
             ]);

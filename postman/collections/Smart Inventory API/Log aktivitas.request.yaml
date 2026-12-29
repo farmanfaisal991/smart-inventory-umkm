@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{base_url}}/activity-logs?per_page=10"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', () => {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test('Berisi deskripsi, pengguna, dan waktu', () => {
+          const body = pm.response.json();
+          pm.expect(body.meta.per_page).to.eql(10);
+          pm.expect(body.data[0]).to.have.property('description');
+          pm.expect(body.data[0]).to.have.property('created_at');
+      });
+    language: text/javascript
+order: 38000

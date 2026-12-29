@@ -6,6 +6,7 @@ import {
   House,
   Package,
   ReceiptText,
+  ScrollText,
   Settings,
   ShoppingCart,
   Tags,
@@ -87,6 +88,12 @@ const ITEMS = {
     icon: Settings,
     permission: "business.manage",
   },
+  activity: {
+    to: "/activity",
+    label: "Log Aktivitas",
+    icon: ScrollText,
+    permission: "activity_logs.view",
+  },
 };
 
 export const NAV_SECTIONS = [
@@ -114,7 +121,7 @@ export const NAV_SECTIONS = [
   {
     id: "store",
     title: "Toko",
-    items: [ITEMS.users, ITEMS.settings],
+    items: [ITEMS.users, ITEMS.settings, ITEMS.activity],
   },
 ];
 

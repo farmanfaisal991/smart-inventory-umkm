@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{base_url}}/stock-opnames"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+      "complete": true,
+      "items": [
+        { "product_id": 1, "system_stock": 999, "physical_stock": 1 }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Ditolak dengan status 422', () => {
+          pm.response.to.have.status(422);
+      });
+
+      pm.test('Alasan wajib untuk stok yang berbeda', () => {
+          pm.expect(pm.response.json().errors).to.have.property('items.0.reason');
+      });
+    language: text/javascript
+order: 33600

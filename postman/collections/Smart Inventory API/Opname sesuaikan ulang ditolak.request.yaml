@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{base_url}}/stock-opnames/{{opname_id}}/complete"
+method: POST
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Ditolak dengan status 409', () => {
+          pm.response.to.have.status(409);
+      });
+
+      pm.test('Pesan opname sudah selesai', () => {
+          pm.expect(pm.response.json().message).to.include('sudah selesai');
+      });
+    language: text/javascript
+order: 33500

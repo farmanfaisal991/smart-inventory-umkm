@@ -87,6 +87,11 @@ function AuthProvider({ children }) {
     [startSession],
   );
 
+  // Menyimpan data terbaru setelah profil atau pengaturan toko diubah, mis. { business }.
+  const updateSession = useCallback((changes) => {
+    setSession((current) => (current ? { ...current, ...changes } : current));
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       await logoutRequest();
@@ -108,8 +113,9 @@ function AuthProvider({ children }) {
       login,
       register,
       logout,
+      updateSession,
     }),
-    [session, status, login, register, logout],
+    [session, status, login, register, logout, updateSession],
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;

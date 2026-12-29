@@ -8,8 +8,8 @@ import {
   formatDateTime,
   formatTime,
 } from "../../utils/date";
-import { formatQuantity } from "../../utils/format";
 import MovementChange from "./MovementChange";
+import { stockRange } from "./movementText";
 
 const HEAD_CELL = "px-4 py-3 font-medium";
 const CELL = "px-4 py-3 align-top";
@@ -18,6 +18,7 @@ const LINK_CLASS =
 const REVERSE_BUTTON_CLASS =
   "shrink-0 text-sm font-medium text-red-700 underline-offset-2 hover:underline";
 
+// Dokumen asal pergerakan (source.type dari API) beserta halaman detailnya.
 const SOURCES = {
   purchase: {
     label: "Pembelian",
@@ -25,11 +26,8 @@ const SOURCES = {
     permission: "purchases.manage",
   },
   sale: { label: "Penjualan", path: "/sales", permission: "sales.record" },
+  opname: { label: "Opname", path: "/opname", permission: "opname.manage" },
 };
-
-function stockRange(movement) {
-  return `${formatQuantity(movement.stock_before)} → ${formatQuantity(movement.stock_after)}`;
-}
 
 // Jam saja jika dicatat di hari yang sama dengan tanggal kejadian.
 function recordedText(movement, showCreator, timeZone) {

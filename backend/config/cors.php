@@ -29,7 +29,8 @@ return [
 
     'allowed_headers' => ['*'],
 
-    'exposed_headers' => [],
+    // Nama file ekspor laporan (CSV) dibaca frontend dari header ini.
+    'exposed_headers' => ['Content-Disposition'],
 
     'max_age' => 0,
 

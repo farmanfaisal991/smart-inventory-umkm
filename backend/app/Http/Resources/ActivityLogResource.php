@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class ActivityLogResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'action' => $this->action,
+            'description' => $this->description,
+            // null bila aksi tidak dilakukan oleh pengguna yang login.
+            'user' => $this->whenLoaded('user', fn ($user) => [
+                'id' => $user->id,
+                'name' => $user->name,
+            ]),
+            'ip_address' => $this->ip_address,
+            'created_at' => $this->created_at->toIso8601String(),
+        ];
+    }
+}

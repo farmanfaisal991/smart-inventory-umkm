@@ -72,7 +72,7 @@ class StockMovementResource extends JsonResource
         ];
     }
 
-    // Pembelian atau penjualan asal; null untuk stok masuk/keluar manual.
+    // Pembelian, penjualan, atau opname asal; null untuk stok masuk/keluar manual.
     private function source(): ?array
     {
         if ($this->purchaseOrder) {
@@ -88,6 +88,14 @@ class StockMovementResource extends JsonResource
                 'type' => 'sale',
                 'id' => $this->sale->id,
                 'number' => $this->sale->sale_number,
+            ];
+        }
+
+        if ($this->relationLoaded('stockOpname') && $this->stockOpname) {
+            return [
+                'type' => 'opname',
+                'id' => $this->stockOpname->id,
+                'number' => $this->stockOpname->opname_number,
             ];
         }
 

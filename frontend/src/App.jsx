@@ -3,13 +3,13 @@ import AuthProvider from "./context/AuthProvider";
 import AppLayout from "./layouts/AppLayout";
 import DashboardPage from "./pages/dashboard/DashboardPage";
 import NotFoundPage from "./pages/NotFoundPage";
-import PlaceholderPage from "./pages/PlaceholderPage";
 import LoginPage from "./pages/auth/LoginPage";
 import RegisterPage from "./pages/auth/RegisterPage";
 import GuestRoute from "./routes/GuestRoute";
 import PermissionRoute from "./routes/PermissionRoute";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import MenuPage from "./pages/MenuPage";
+import ProfilePage from "./pages/profile/ProfilePage";
 import CategoriesPage from "./pages/categories/CategoriesPage";
 import ProductsPage from "./pages/products/ProductsPage";
 import ProductDetailPage from "./pages/products/ProductDetailPage";
@@ -29,18 +29,14 @@ import SalesPage from "./pages/sales/SalesPage";
 import SaleDetailPage from "./pages/sales/SaleDetailPage";
 import SaleCreatePage from "./pages/sales/SaleCreatePage";
 import MovementsPage from "./pages/movements/MovementsPage";
-
-// route sementara
-const UPCOMING_PAGES = [
-  { path: "/reports", title: "Laporan", permission: "reports.view" },
-  { path: "/opname", title: "Stock Opname", permission: "opname.manage" },
-  { path: "/users", title: "Pengguna", permission: "users.manage" },
-  {
-    path: "/settings",
-    title: "Pengaturan Toko",
-    permission: "business.manage",
-  },
-];
+import OpnamesPage from "./pages/opname/OpnamesPage";
+import OpnameDetailPage from "./pages/opname/OpnameDetailPage";
+import OpnameCreatePage from "./pages/opname/OpnameCreatePage";
+import OpnameEditPage from "./pages/opname/OpnameEditPage";
+import ReportsPage from "./pages/reports/ReportsPage";
+import UsersPage from "./pages/users/UsersPage";
+import SettingsPage from "./pages/settings/SettingsPage";
+import ActivityLogsPage from "./pages/activity/ActivityLogsPage";
 
 function App() {
   return (
@@ -56,6 +52,7 @@ function App() {
             <Route element={<AppLayout />}>
               <Route path="/" element={<DashboardPage />} />
               <Route path="/menu" element={<MenuPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
 
               <Route element={<PermissionRoute permission="categories.view" />}>
                 <Route path="/categories" element={<CategoriesPage />} />
@@ -105,6 +102,19 @@ function App() {
                 <Route path="/movements" element={<MovementsPage />} />
               </Route>
 
+              <Route element={<PermissionRoute permission="opname.manage" />}>
+                <Route path="/opname" element={<OpnamesPage />} />
+                <Route path="/opname/new" element={<OpnameCreatePage />} />
+                <Route
+                  path="/opname/:opnameId"
+                  element={<OpnameDetailPage />}
+                />
+                <Route
+                  path="/opname/:opnameId/edit"
+                  element={<OpnameEditPage />}
+                />
+              </Route>
+
               <Route element={<PermissionRoute permission="sales.record" />}>
                 <Route path="/sales" element={<SalesPage />} />
                 <Route path="/sales/new" element={<SaleCreatePage />} />
@@ -126,17 +136,25 @@ function App() {
                 />
               </Route>
 
-              {UPCOMING_PAGES.map(({ path, title, permission }) => (
-                <Route
-                  key={path}
-                  element={<PermissionRoute permission={permission} />}
-                >
-                  <Route
-                    path={path}
-                    element={<PlaceholderPage title={title} />}
-                  />
-                </Route>
-              ))}
+              {/* Laporan pembelian juga memerlukan reports.purchases (dicek di ReportsPage). */}
+              <Route element={<PermissionRoute permission="reports.view" />}>
+                <Route path="/reports" element={<ReportsPage />} />
+                <Route path="/reports/:type" element={<ReportsPage />} />
+              </Route>
+
+              <Route element={<PermissionRoute permission="users.manage" />}>
+                <Route path="/users" element={<UsersPage />} />
+              </Route>
+
+              <Route element={<PermissionRoute permission="business.manage" />}>
+                <Route path="/settings" element={<SettingsPage />} />
+              </Route>
+
+              <Route
+                element={<PermissionRoute permission="activity_logs.view" />}
+              >
+                <Route path="/activity" element={<ActivityLogsPage />} />
+              </Route>
             </Route>
           </Route>
 

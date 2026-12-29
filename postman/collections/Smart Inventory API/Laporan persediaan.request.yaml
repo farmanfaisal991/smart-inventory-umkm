@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{base_url}}/reports/inventory"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', () => {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test('Owner menerima kolom nilai persediaan', () => {
+          const keys = pm.response.json().columns.map((column) => column.key);
+          pm.expect(keys).to.include('value');
+      });
+
+      pm.test('Ringkasan dan pagination tersedia', () => {
+          const body = pm.response.json();
+          pm.expect(body.summary[0].label).to.eql('Jumlah produk');
+          pm.expect(body.meta.total).to.be.a('number');
+      });
+    language: text/javascript
+order: 34000

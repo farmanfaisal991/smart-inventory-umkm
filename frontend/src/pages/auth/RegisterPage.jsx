@@ -8,6 +8,12 @@ import useAuth from "../../hooks/useAuth";
 import AuthLayout from "../../layouts/AuthLayout";
 import TextLink from "../../components/ui/TextLink";
 import { getErrorMessage, getFieldErrors } from "../../utils/apiErrors";
+import {
+  EMAIL_PATTERN,
+  PHONE_MESSAGE,
+  PHONE_PATTERN,
+  passwordError,
+} from "../../utils/validation";
 
 const INITIAL_FORM = {
   business_name: "",
@@ -18,9 +24,6 @@ const INITIAL_FORM = {
   password_confirmation: "",
 };
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_PATTERN = /^[0-9+\-\s()]{8,20}$/;
-
 function validate(form) {
   const errors = {};
 
@@ -30,8 +33,7 @@ function validate(form) {
 
   const phone = form.business_phone.trim();
   if (phone && !PHONE_PATTERN.test(phone)) {
-    errors.business_phone =
-      "Nomor telepon hanya boleh angka, spasi, +, -, dan tanda kurung (8-20 karakter)";
+    errors.business_phone = PHONE_MESSAGE;
   }
 
   if (!form.name.trim()) {
@@ -44,13 +46,9 @@ function validate(form) {
     errors.email = "Format email tidak valid.";
   }
 
-  const hasLetter = /[A-Za-z]/.test(form.password);
-  const hasNumber = /\d/.test(form.password);
-
-  if (form.password.length < 8) {
-    errors.password = "Password minimal 8 karakter.";
-  } else if (!hasLetter || !hasNumber) {
-    errors.password = "Password harus mengandung huruf dan angka.";
+  const passwordMessage = passwordError(form.password);
+  if (passwordMessage) {
+    errors.password = passwordMessage;
   }
 
   if (form.password_confirmation !== form.password) {

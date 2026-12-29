@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{base_url}}/stock-opnames/{{opname_id}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', () => {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test('Selisih = stok fisik - stok sistem', () => {
+          const item = pm.response.json().data.items[0];
+          const expected = Number(pm.collectionVariables.get('opname_physical_stock')) - Number(pm.collectionVariables.get('opname_system_stock'));
+          pm.expect(Number(item.difference)).to.eql(expected);
+      });
+    language: text/javascript
+order: 33300

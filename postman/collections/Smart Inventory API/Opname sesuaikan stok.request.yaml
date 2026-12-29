@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{base_url}}/stock-opnames/{{opname_id}}/complete"
+method: POST
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', () => {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test('Opname selesai dan stok disesuaikan', () => {
+          const data = pm.response.json().data;
+          pm.expect(data.status.value).to.eql('completed');
+          pm.expect(data.completed_by).to.have.property('name');
+      });
+    language: text/javascript
+order: 33400

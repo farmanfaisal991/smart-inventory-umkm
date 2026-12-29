@@ -18,3 +18,15 @@ export async function fetchCurrentUser(signal) {
   const response = await apiClient.get("/auth/me", { signal });
   return response.data.data;
 }
+
+// Respons: { message, data } dengan data = pengguna setelah disimpan.
+export async function updateProfile(payload) {
+  const response = await apiClient.put("/auth/profile", payload);
+  return response.data;
+}
+
+// Respons: { message }. Sesi di perangkat lain ditutup; sesi ini tetap berlaku.
+export async function changePassword(payload) {
+  const response = await apiClient.put("/auth/password", payload);
+  return response.data;
+}

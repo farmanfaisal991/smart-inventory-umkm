@@ -7,7 +7,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 /**
  * Nomor telepon: 8–20 karakter berisi angka, spasi, +, -, atau tanda kurung.
- * Dipakai oleh registrasi dan supplier
+ * Dipakai oleh registrasi, supplier, dan pengaturan toko.
  */
 class PhoneNumber implements ValidationRule
 {

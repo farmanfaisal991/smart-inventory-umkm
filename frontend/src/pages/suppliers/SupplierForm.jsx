@@ -11,6 +11,11 @@ import Button from "../../components/ui/Button";
 import TextareaField from "../../components/ui/TextareaField";
 import TextField from "../../components/ui/TextField";
 import { getErrorMessage, getFieldErrors } from "../../utils/apiErrors";
+import {
+  EMAIL_PATTERN,
+  PHONE_MESSAGE,
+  PHONE_PATTERN,
+} from "../../utils/validation";
 
 // Urutan kolom di layar; dipakai untuk fokus ke kolom salah yang paling atas.
 const FIELD_ORDER = [
@@ -21,10 +26,6 @@ const FIELD_ORDER = [
   "address",
   "notes",
 ];
-
-// Sama dengan aturan backend (App\Rules\PhoneNumber).
-const PHONE_PATTERN = /^[0-9+\-\s()]{8,20}$/;
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const SECTION_CLASS = "space-y-4 rounded-lg border border-stone-200 p-4";
 const SECTION_TITLE_CLASS = "text-sm font-medium text-stone-900";
@@ -50,8 +51,7 @@ function validate(form) {
 
   const phone = form.phone.trim();
   if (phone && !PHONE_PATTERN.test(phone)) {
-    errors.phone =
-      "Nomor telepon hanya boleh berisi angka, spasi, +, -, dan tanda kurung (8–20 karakter).";
+    errors.phone = PHONE_MESSAGE;
   }
 
   const email = form.email.trim();

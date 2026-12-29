@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{base_url}}/business"
+method: PUT
+body:
+  type: json
+  content: |-
+    {
+      "name": "Toko Sembako Berkah",
+      "timezone": "Europe/London",
+      "default_minimum_stock": -1
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Ditolak dengan status 422', () => {
+          pm.response.to.have.status(422);
+      });
+
+      pm.test('Zona waktu dan stok minimum ditolak', () => {
+          const errors = pm.response.json().errors;
+          pm.expect(errors).to.have.property('timezone');
+          pm.expect(errors).to.have.property('default_minimum_stock');
+      });
+    language: text/javascript
+order: 36200

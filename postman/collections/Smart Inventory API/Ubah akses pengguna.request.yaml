@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{base_url}}/users/{{member_id}}"
+method: PUT
+body:
+  type: json
+  content: |-
+    {
+      "role": "admin",
+      "is_active": false
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', () => {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test('Role menjadi Admin dan akun nonaktif', () => {
+          const data = pm.response.json().data;
+          pm.expect(data.role.value).to.eql('admin');
+          pm.expect(data.is_active).to.eql(false);
+      });
+    language: text/javascript
+order: 35200
