@@ -1,0 +1,5 @@
+# File yang dibuat saat demo berjalan
+logs/
+.demo-state.json
+link-demo.txt
+cloudflared.exe
