@@ -7,13 +7,16 @@ use App\Models\Business;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
+use App\Support\XlsxReader;
+use App\Support\XlsxWriter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 /**
- * Impor produk dari CSV: format Excel Indonesia (titik koma, BOM, angka 12.500), kategori
- * baru, stok awal tercatat sebagai riwayat, dan pembatalan seluruh impor jika ada baris salah.
+ * Impor produk dari Excel (.xlsx) dan CSV (titik koma, BOM, angka 12.500), template impor,
+ * kategori baru, stok awal tercatat sebagai riwayat, dan pembatalan seluruh impor jika ada
+ * baris yang salah.
  */
 class ProductImportTest extends TestCase
 {
@@ -135,14 +138,81 @@ class ProductImportTest extends TestCase
             ->assertJsonPath('errors.file.0', 'File tidak berisi data produk.');
     }
 
-    public function test_file_must_be_csv(): void
+    public function test_excel_file_is_imported_with_exact_numbers(): void
     {
-        $this->withToken($this->tokenFor($this->owner))
-            ->post('/api/v1/products/import', [
-                'file' => UploadedFile::fake()->image('produk.png'),
-            ], ['Accept' => 'application/json'])
+        // SKU barcode yang diketik sebagai angka di Excel tetap menjadi teks yang sama.
+        $file = $this->excelFile([
+            [8990000000017, 'Teh Botol 350 ml', 'Minuman', 'botol', 3500, 48],
+            ['tlr-1', 'Telur Ayam', null, 'kg', 27500.5, 2.5],
+        ]);
+
+        $this->importFile($file)
+            ->assertCreated()
+            ->assertJsonPath('message', '2 produk berhasil diimpor. Kategori baru: Minuman.');
+
+        $this->assertDatabaseHas('products', [
+            'business_id' => $this->business->id,
+            'sku' => '8990000000017',
+            'purchase_price' => 3500,
+            'current_stock' => 48,
+        ]);
+        $this->assertDatabaseHas('products', ['sku' => 'TLR-1', 'purchase_price' => 27500.5, 'current_stock' => 2.5]);
+    }
+
+    public function test_excel_numbers_are_not_read_as_thousands(): void
+    {
+        // 1,255 di sel angka Excel bukan "1.255" ribu seperti ketikan teks, jadi ditolak (desimal > 2).
+        $this->importFile($this->excelFile([['A-1', 'Produk', null, 'pcs', 1.255, null]]))
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['file' => 'File harus berformat CSV (.csv).']);
+            ->assertJsonPath('errors.file.0', 'Baris 2: Harga beli maksimal memiliki 2 angka di belakang koma.');
+    }
+
+    public function test_template_has_the_import_columns_and_can_be_imported_as_is(): void
+    {
+        $response = $this->withToken($this->tokenFor($this->owner))
+            ->get('/api/v1/products/import/template')
+            ->assertOk()
+            ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+            ->assertDownload('template-impor-produk.xlsx');
+
+        $path = tempnam(sys_get_temp_dir(), 'xlsx');
+        file_put_contents($path, $response->getContent());
+        $rows = XlsxReader::rows($path);
+        unlink($path);
+
+        $this->assertSame(
+            ['sku', 'nama', 'kategori', 'satuan', 'harga_beli', 'harga_jual', 'stok_minimum', 'stok_awal', 'deskripsi'],
+            $rows[1],
+        );
+        $this->assertSame('CONTOH-1', $rows[2][0]);
+
+        $this->forgetLogin();
+        $this->importFile(UploadedFile::fake()->createWithContent('template.xlsx', $response->getContent()))
+            ->assertCreated()
+            ->assertJsonPath('data.imported', 2);
+    }
+
+    public function test_staff_cannot_download_the_template(): void
+    {
+        $staff = $this->createMember($this->business, BusinessRole::Staff);
+
+        $this->withToken($this->tokenFor($staff))
+            ->getJson('/api/v1/products/import/template')
+            ->assertForbidden();
+    }
+
+    public function test_unreadable_excel_file_is_rejected(): void
+    {
+        $this->importFile(UploadedFile::fake()->createWithContent('produk.xlsx', 'bukan file excel'))
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.file.0', 'File Excel tidak dapat dibaca. Simpan ulang dari Excel sebagai .xlsx lalu coba lagi.');
+    }
+
+    public function test_file_must_be_excel_or_csv(): void
+    {
+        $this->importFile(UploadedFile::fake()->image('produk.png'))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['file' => 'File harus berformat Excel (.xlsx) atau CSV (.csv).']);
     }
 
     public function test_staff_cannot_import(): void
@@ -169,9 +239,27 @@ class ProductImportTest extends TestCase
     {
         $content = ($withBom ? "\xEF\xBB\xBF" : '').implode("\r\n", $lines)."\r\n";
 
+        return $this->importFile(UploadedFile::fake()->createWithContent('produk.csv', $content), $user);
+    }
+
+    private function importFile(UploadedFile $file, ?User $user = null)
+    {
         return $this->withToken($this->tokenFor($user ?? $this->owner))
-            ->post('/api/v1/products/import', [
-                'file' => UploadedFile::fake()->createWithContent('produk.csv', $content),
-            ], ['Accept' => 'application/json']);
+            ->post('/api/v1/products/import', ['file' => $file], ['Accept' => 'application/json']);
+    }
+
+    /** File Excel dengan kolom sku, nama, kategori, satuan, harga_beli, stok_awal; angka sebagai sel angka. */
+    private function excelFile(array $rows): UploadedFile
+    {
+        $content = XlsxWriter::build('Produk', [
+            ['label' => 'sku', 'type' => 'number'],
+            ['label' => 'nama'],
+            ['label' => 'kategori'],
+            ['label' => 'satuan'],
+            ['label' => 'harga_beli', 'type' => 'number'],
+            ['label' => 'stok_awal', 'type' => 'number'],
+        ], $rows);
+
+        return UploadedFile::fake()->createWithContent('produk.xlsx', $content);
     }
 }

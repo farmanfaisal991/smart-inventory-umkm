@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{base_url}}/products/import/template"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Template Excel terunduh', () => {
+          pm.response.to.have.status(200);
+          pm.expect(pm.response.headers.get('Content-Disposition')).to.include('template-impor-produk.xlsx');
+      });
+    language: text/javascript
+order: 41500

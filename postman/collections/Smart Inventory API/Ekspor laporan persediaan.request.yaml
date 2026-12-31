@@ -8,13 +8,10 @@ scripts:
           pm.response.to.have.status(200);
       });
 
-      pm.test('File CSV dengan nama laporan', () => {
-          pm.expect(pm.response.headers.get('Content-Type')).to.include('text/csv');
+      pm.test('File Excel dengan nama laporan', () => {
+          pm.expect(pm.response.headers.get('Content-Type')).to.include('spreadsheetml.sheet');
           pm.expect(pm.response.headers.get('Content-Disposition')).to.include('laporan-inventory-');
-      });
-
-      pm.test('Header kolom memakai pemisah titik koma', () => {
-          pm.expect(pm.response.text()).to.include('SKU;Produk;Kategori;Satuan;Stok');
+          pm.expect(pm.response.headers.get('Content-Disposition')).to.include('.xlsx');
       });
     language: text/javascript
 order: 34300

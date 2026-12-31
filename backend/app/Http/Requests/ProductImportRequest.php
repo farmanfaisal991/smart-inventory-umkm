@@ -18,15 +18,16 @@ class ProductImportRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // txt: sebagian aplikasi menyimpan CSV dengan tipe teks biasa.
-            'file' => ['required', 'file', 'mimes:csv,txt', 'max:2048'],
+            // Dicek dari ekstensi karena tipe file .xlsx sering terbaca sebagai zip biasa;
+            // isi file tetap diperiksa saat dibaca (ProductImportService). txt: CSV dari sebagian aplikasi.
+            'file' => ['required', 'file', 'extensions:xlsx,csv,txt', 'max:2048'],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'file.mimes' => 'File harus berformat CSV (.csv).',
+            'file.extensions' => 'File harus berformat Excel (.xlsx) atau CSV (.csv).',
         ];
     }
 

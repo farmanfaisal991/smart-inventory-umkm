@@ -6,11 +6,11 @@ Aplikasi web manajemen stok multi-tenant untuk UMKM. Setiap toko memiliki data, 
 
 - Registrasi toko, login, profil, ganti password, lupa password lewat email; peran Pemilik, Admin, dan Staf.
 - Beranda: ringkasan stok, nilai persediaan, penjualan hari ini, grafik barang masuk/keluar 30 hari, produk perlu diisi ulang, aktivitas terbaru.
-- Produk (SKU unik per toko, gambar, arsip, impor dari CSV), kategori, supplier.
+- Produk (SKU unik per toko, gambar, arsip, impor dari Excel atau CSV), kategori, supplier.
 - Stok masuk/keluar dengan alasan, penjualan, pembelian (draft/selesai/batal), riwayat stok dengan pembatalan tercatat.
 - Scan barcode dengan scanner USB di form penjualan, pembelian, stok, dan opname (SKU diisi nomor barcode).
 - Stock opname: cocokkan stok aplikasi dengan hitung fisik, lalu sesuaikan stok.
-- Laporan persediaan, stok menipis, barang masuk/keluar, pergerakan stok, penjualan, dan pembelian, dengan ekspor CSV dan cetak (atau simpan sebagai PDF).
+- Laporan persediaan, stok menipis, barang masuk/keluar, pergerakan stok, penjualan, dan pembelian, dengan ekspor Excel (.xlsx) dan cetak (atau simpan sebagai PDF).
 - Cetak nota penjualan untuk printer thermal 58/80 mm maupun kertas A4.
 - Pengguna toko, pengaturan toko (zona waktu, stok minimum bawaan, logo), log aktivitas.
 - Bisa dipasang di HP dan komputer seperti aplikasi (PWA; perlu HTTPS atau localhost).

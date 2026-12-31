@@ -7,20 +7,38 @@ use App\Http\Requests\ProductImportRequest;
 use App\Services\ActivityLogger;
 use App\Services\ProductImportService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 
 class ProductImportController extends Controller
 {
     /**
+     * GET /api/v1/products/import/template
+     *
+     * Template Excel berisi judul kolom dan dua baris contoh.
+     */
+    public function template(ProductImportService $importer): Response
+    {
+        return response($importer->templateFile(), 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => HeaderUtils::makeDisposition(
+                HeaderUtils::DISPOSITION_ATTACHMENT,
+                'template-impor-produk.xlsx',
+            ),
+        ]);
+    }
+
+    /**
      * POST /api/v1/products/import
      *
-     * Format file dan aturan per baris ada di ProductImportService. Error per baris dikirim
-     * sebagai daftar di errors.file, mis. "Baris 4: Nama produk wajib diisi."
+     * File .xlsx atau .csv; format dan aturan per baris ada di ProductImportService. Error per
+     * baris dikirim sebagai daftar di errors.file, mis. "Baris 4: Nama produk wajib diisi."
      */
-    public function __invoke(ProductImportRequest $request, ProductImportService $importer): JsonResponse
+    public function store(ProductImportRequest $request, ProductImportService $importer): JsonResponse
     {
         $result = $importer->import($request->file('file'));
 
-        ActivityLogger::log('product.imported', "Mengimpor {$result['imported']} produk dari CSV", properties: $result);
+        ActivityLogger::log('product.imported', "Mengimpor {$result['imported']} produk", properties: $result);
 
         $message = "{$result['imported']} produk berhasil diimpor.";
 

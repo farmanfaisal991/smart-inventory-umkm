@@ -147,7 +147,7 @@ function ReportsPage() {
     <>
       <PageHeader
         title="Laporan"
-        description="Ringkasan persediaan dan transaksi toko. Ekspor ke CSV untuk dibuka di Excel atau Google Sheets."
+        description="Ringkasan persediaan dan transaksi toko. Ekspor ke file Excel untuk diolah di Excel atau Google Sheets."
       />
 
       <div className="mb-4 md:hidden">
@@ -212,7 +212,7 @@ function ReportsPage() {
                 onClick={() => exportMutation.mutate()}
               >
                 <Download size={16} aria-hidden="true" className="mr-2" />
-                Ekspor CSV
+                Ekspor Excel
               </Button>
             </div>
           </div>

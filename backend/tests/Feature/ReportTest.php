@@ -10,13 +10,15 @@ use App\Models\Product;
 use App\Models\StockMovement;
 use App\Models\User;
 use App\Services\StockService;
+use App\Support\XlsxReader;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
+use ZipArchive;
 
-/** API laporan (/reports/{type}) dan ekspor CSV. */
+/** API laporan (/reports/{type}) dan ekspor Excel. */
 class ReportTest extends TestCase
 {
     use RefreshDatabase;
@@ -200,7 +202,7 @@ class ReportTest extends TestCase
             ]);
     }
 
-    public function test_csv_export_matches_the_report_for_indonesian_excel(): void
+    public function test_excel_export_matches_the_report(): void
     {
         $this->productWithStock(12.5, ['name' => 'Beras', 'sku' => 'BRS', 'unit' => 'kg', 'purchase_price' => 1000.5, 'minimum_stock' => 5]);
         // Produk toko lain tidak boleh ikut terekspor.
@@ -208,28 +210,34 @@ class ReportTest extends TestCase
 
         $response = $this->report('inventory', [], null, '/export')
             ->assertOk()
-            ->assertHeader('content-type', 'text/csv; charset=UTF-8')
-            ->assertDownload('laporan-inventory-2026-12-29.csv');
+            ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+            ->assertDownload('laporan-inventory-2026-12-29.xlsx');
 
-        $lines = explode("\n", trim($response->getContent()));
+        $rows = $this->excelRows($response->getContent());
 
-        $this->assertStringStartsWith("\xEF\xBB\xBF", $lines[0]);
-        $this->assertSame("\xEF\xBB\xBFSKU;Produk;Kategori;Satuan;Stok;\"Stok minimum\";Status;\"Harga beli\";\"Nilai persediaan\"", $lines[0]);
-        $this->assertSame('BRS;Beras;"Tanpa kategori";kg;12,50;5,00;Aman;1000,50;12506,25', $lines[1]);
-        $this->assertCount(2, $lines);
+        $this->assertSame(
+            ['SKU', 'Produk', 'Kategori', 'Satuan', 'Stok', 'Stok minimum', 'Status', 'Harga beli', 'Nilai persediaan'],
+            $rows[1],
+        );
+        // Angka tersimpan sebagai angka, sehingga tampil benar di Excel berbahasa apa pun.
+        $this->assertSame(['BRS', 'Beras', 'Tanpa kategori', 'kg', 12.5, 5.0, 'Aman', 1000.5, 12506.25], $rows[2]);
+        $this->assertCount(2, $rows);
     }
 
-    public function test_csv_export_neutralizes_text_that_excel_reads_as_a_formula(): void
+    public function test_excel_export_keeps_formula_like_text_as_plain_text(): void
     {
         $product = $this->productWithStock(10, ['name' => '=HYPERLINK("http://contoh.test")', 'sku' => 'RUMUS']);
         $this->record($product, MovementType::Out, -2, ['reason' => 'damaged', 'notes' => '@SUM(1+1)']);
 
-        $lines = explode("\n", trim($this->report('movements', [], null, '/export')->assertOk()->getContent()));
+        $content = $this->report('movements', [], null, '/export')->assertOk()->getContent();
+        $rows = $this->excelRows($content);
 
-        $this->assertStringContainsString(';"\'=HYPERLINK(""http://contoh.test"")";', $lines[1]);
-        $this->assertStringContainsString(";'@SUM(1+1)", $lines[1]);
+        $this->assertContains('=HYPERLINK("http://contoh.test")', $rows[2]);
+        $this->assertContains('@SUM(1+1)', $rows[2]);
         // Angka negatif tetap angka.
-        $this->assertStringContainsString(';-2,00;', $lines[1]);
+        $this->assertContains(-2.0, $rows[2]);
+        // Teks disimpan sebagai teks biasa (inlineStr), bukan rumus (<f>), jadi tidak dijalankan Excel.
+        $this->assertStringNotContainsString('<f>', $this->excelSheetXml($content));
     }
 
     public function test_unknown_report_and_reversed_period_are_rejected(): void
@@ -246,6 +254,32 @@ class ReportTest extends TestCase
 
         return $this->withToken($this->tokenFor($user ?? $this->owner))
             ->getJson("/api/v1/reports/{$type}{$suffix}?".http_build_query($query));
+    }
+
+    /** Isi file Excel hasil ekspor: nomor baris => nilai sel. */
+    private function excelRows(string $content): array
+    {
+        $path = tempnam(sys_get_temp_dir(), 'xlsx');
+        file_put_contents($path, $content);
+
+        try {
+            return array_map('array_values', XlsxReader::rows($path));
+        } finally {
+            unlink($path);
+        }
+    }
+
+    private function excelSheetXml(string $content): string
+    {
+        $path = tempnam(sys_get_temp_dir(), 'xlsx');
+        file_put_contents($path, $content);
+        $zip = new ZipArchive;
+        $zip->open($path);
+        $xml = (string) $zip->getFromName('xl/worksheets/sheet1.xml');
+        $zip->close();
+        unlink($path);
+
+        return $xml;
     }
 
     private function productWithStock(int|float $stock, array $attributes = [], ?Business $business = null): Product

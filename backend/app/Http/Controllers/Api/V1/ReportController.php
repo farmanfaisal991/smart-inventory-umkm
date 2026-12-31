@@ -8,17 +8,27 @@ use App\Services\ActivityLogger;
 use App\Services\ReportService;
 use App\Support\CurrentBusiness;
 use App\Support\ReportDefinition;
+use App\Support\XlsxWriter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 
 /**
- * Laporan bisnis aktif: tampilan berhalaman dan ekspor CSV dari definisi yang sama
+ * Laporan bisnis aktif: tampilan berhalaman dan ekspor Excel dari definisi yang sama
  * (lihat ReportService), sehingga isi file selalu sama dengan tabel di layar.
  */
 class ReportController extends Controller
 {
+    // Jenis kolom laporan => jenis kolom XlsxWriter.
+    private const EXCEL_TYPES = [
+        'money' => 'money',
+        'number' => 'number',
+        'quantity' => 'number',
+        'signed' => 'number',
+        'date' => 'date',
+    ];
+
     /**
      * GET /api/v1/reports/{type}
      *
@@ -53,8 +63,8 @@ class ReportController extends Controller
     /**
      * GET /api/v1/reports/{type}/export
      *
-     * CSV untuk Excel berbahasa Indonesia: UTF-8 dengan BOM, pemisah titik koma,
-     * dan koma sebagai pemisah desimal. Semua baris sesuai filter, tanpa pagination.
+     * File Excel (.xlsx) berisi semua baris sesuai filter, tanpa pagination. Dipilih xlsx, bukan
+     * CSV, karena CSV terbaca satu kolom jika pemisah daftar di Windows berbeda (koma/titik koma).
      *
      * Isi file dibuat sebelum respons dikembalikan. Konteks toko aktif dikosongkan middleware
      * setelah controller selesai, sehingga query yang baru berjalan saat respons dikirim
@@ -66,12 +76,12 @@ class ReportController extends Controller
 
         $filters = $request->filters($type);
         $definition = $reports->definition($type, $filters, $request->user());
-        $csv = $this->buildCsv($definition);
+        $file = $this->buildExcel($definition);
 
         ActivityLogger::log('report.exported', "Mengekspor {$definition->title}", properties: $filters);
 
-        return response($csv, 200, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
+        return response($file, 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             'Content-Disposition' => HeaderUtils::makeDisposition(
                 HeaderUtils::DISPOSITION_ATTACHMENT,
                 $this->filename($type, $filters),
@@ -87,51 +97,33 @@ class ReportController extends Controller
         }
     }
 
-    // php://temp disimpan di memori dan pindah ke file sementara jika lebih dari 2 MB.
-    private function buildCsv(ReportDefinition $definition): string
+    private function buildExcel(ReportDefinition $definition): string
     {
-        $output = fopen('php://temp', 'r+');
-        fwrite($output, "\xEF\xBB\xBF");
-        fputcsv($output, array_column($definition->columns, 'label'), ';', '"', '');
+        $columns = array_map(fn (array $column) => [
+            'label' => $column['label'],
+            'type' => self::EXCEL_TYPES[$column['type']] ?? 'text',
+        ], $definition->columns);
 
-        foreach ($definition->query->lazy(500) as $record) {
-            $row = $definition->row($record);
+        $rows = (function () use ($definition) {
+            foreach ($definition->query->lazy(500) as $record) {
+                $row = $definition->row($record);
 
-            fputcsv($output, array_map(
-                fn (array $column) => $this->csvValue($row[$column['key']] ?? '', $column['type']),
-                $definition->columns,
-            ), ';', '"', '');
-        }
+                yield array_map(fn (array $column) => $row[$column['key']] ?? null, $definition->columns);
+            }
+        })();
 
-        rewind($output);
-        $csv = stream_get_contents($output);
-        fclose($output);
-
-        return $csv;
+        return XlsxWriter::build($definition->title, $columns, $rows);
     }
 
-    private function csvValue(mixed $value, string $type): string
-    {
-        $text = (string) $value;
-
-        if (in_array($type, ['quantity', 'signed', 'money'], true)) {
-            return str_replace('.', ',', $text);
-        }
-
-        // Teks yang diawali =, +, -, @, tab, atau CR dibaca Excel sebagai rumus (CSV injection);
-        // tanda petik di depan membuatnya tetap tampil sebagai teks biasa.
-        return preg_match('/^[=+\-@\t\r]/', $text) === 1 ? "'".$text : $text;
-    }
-
-    /** Mis. laporan-stock-in-2026-12-01-sd-2026-12-29.csv */
+    /** Mis. laporan-stock-in-2026-12-01-sd-2026-12-29.xlsx */
     private function filename(string $type, array $filters): string
     {
         if (isset($filters['date_from'])) {
-            return "laporan-{$type}-{$filters['date_from']}-sd-{$filters['date_to']}.csv";
+            return "laporan-{$type}-{$filters['date_from']}-sd-{$filters['date_to']}.xlsx";
         }
 
         $today = now(app(CurrentBusiness::class)->business()->timezone)->toDateString();
 
-        return "laporan-{$type}-{$today}.csv";
+        return "laporan-{$type}-{$today}.xlsx";
     }
 }

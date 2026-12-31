@@ -7,6 +7,8 @@ use App\Http\Requests\ProductRequest;
 use App\Models\Category;
 use App\Models\Product;
 use App\Support\CurrentBusiness;
+use App\Support\XlsxReader;
+use App\Support\XlsxWriter;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
@@ -14,9 +16,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
 
 /**
- * Impor produk dari file CSV (template tersedia di halaman Impor produk).
+ * Impor produk dari file Excel (.xlsx) atau CSV, dengan template dari templateFile().
  *
  * Semua baris diperiksa dulu dengan aturan yang sama seperti form tambah produk. Satu baris
  * salah membatalkan seluruh impor; jika semua benar, produk, kategori baru, dan stok awal
@@ -53,10 +56,35 @@ class ProductImportService
 
     private const NUMBER_FIELDS = ['purchase_price', 'selling_price', 'minimum_stock', 'initial_stock'];
 
+    // Kolom template berurutan; sku berformat Teks agar nomor barcode tidak menjadi 8,99E+12.
+    private const TEMPLATE_COLUMNS = [
+        ['label' => 'sku', 'type' => 'code'],
+        ['label' => 'nama'],
+        ['label' => 'kategori'],
+        ['label' => 'satuan'],
+        ['label' => 'harga_beli', 'type' => 'number'],
+        ['label' => 'harga_jual', 'type' => 'number'],
+        ['label' => 'stok_minimum', 'type' => 'number'],
+        ['label' => 'stok_awal', 'type' => 'number'],
+        ['label' => 'deskripsi'],
+    ];
+
+    // Baris contoh di template; diberi tanda agar mudah dikenali jika ikut terimpor.
+    private const TEMPLATE_EXAMPLES = [
+        ['CONTOH-1', 'Beras Ramos 5 kg (contoh)', 'Sembako', 'karung', 68000, 75000, 5, 20, 'Hapus baris contoh ini'],
+        ['CONTOH-2', 'Minyak Goreng 2 L (contoh)', 'Sembako', 'pouch', 32000, 36500, 6, 12, null],
+    ];
+
     public function __construct(
         private CurrentBusiness $currentBusiness,
         private StockService $stockService,
     ) {}
+
+    /** Isi file template impor (.xlsx). */
+    public function templateFile(): string
+    {
+        return XlsxWriter::build('Produk', self::TEMPLATE_COLUMNS, self::TEMPLATE_EXAMPLES, autoFilter: false);
+    }
 
     /**
      * @return array{imported: int, categories_created: list<string>}
@@ -65,7 +93,11 @@ class ProductImportService
      */
     public function import(UploadedFile $file): array
     {
-        $rows = $this->readRows($file);
+        $records = Str::lower($file->getClientOriginalExtension()) === 'xlsx'
+            ? $this->readXlsx($file)
+            : $this->readCsv($file);
+
+        $rows = $this->toProductRows($records);
         $this->validateRows($rows);
 
         try {
@@ -76,14 +108,23 @@ class ProductImportService
         }
     }
 
+    /** @return array<int, array<int, string|float>> nomor baris => [indeks kolom => nilai] */
+    private function readXlsx(UploadedFile $file): array
+    {
+        try {
+            return XlsxReader::rows($file->getRealPath());
+        } catch (RuntimeException) {
+            throw $this->fileError('File Excel tidak dapat dibaca. Simpan ulang dari Excel sebagai .xlsx lalu coba lagi.');
+        }
+    }
+
     /**
-     * Isi file menjadi [nomor baris => data produk]. Nomor baris sama dengan nomor baris di
-     * spreadsheet (judul = baris 1). Pemisah titik koma (Excel bahasa Indonesia) atau koma
-     * dikenali dari baris judul; kolom yang tidak dikenal diabaikan.
+     * Pemisah titik koma (Excel bahasa Indonesia) atau koma dikenali dari baris judul.
+     * Nomor baris = nomor rekaman CSV, sama dengan nomor baris di spreadsheet.
      *
-     * @return array<int, array<string, ?string>>
+     * @return array<int, list<string>>
      */
-    private function readRows(UploadedFile $file): array
+    private function readCsv(UploadedFile $file): array
     {
         $content = (string) file_get_contents($file->getRealPath());
         $content = preg_replace('/^\xEF\xBB\xBF/', '', $content);
@@ -100,52 +141,67 @@ class ProductImportService
         fwrite($handle, $content);
         rewind($handle);
 
-        $header = fgetcsv($handle, null, $delimiter, '"', '') ?: [];
-        $fields = array_map(
-            fn ($title) => self::COLUMNS[str_replace(' ', '_', Str::lower(trim((string) $title)))] ?? null,
-            $header,
-        );
+        $records = [];
+        $line = 0;
 
-        $missing = array_diff_key(self::REQUIRED_COLUMNS, array_flip(array_filter($fields)));
+        while (($cells = fgetcsv($handle, null, $delimiter, '"', '')) !== false) {
+            $records[++$line] = array_map('strval', $cells);
+        }
+
+        fclose($handle);
+
+        return $records;
+    }
+
+    /**
+     * Baris pertama berisi judul kolom; kolom yang tidak dikenal diabaikan.
+     *
+     * @return array<int, array<string, ?string>> nomor baris => data produk
+     */
+    private function toProductRows(array $records): array
+    {
+        // array_shift tidak dipakai karena mengubah kunci nomor baris menjadi 0, 1, 2, ...
+        $headerLine = array_key_first($records);
+        $header = $headerLine === null ? [] : $records[$headerLine];
+        unset($records[$headerLine]);
+        $fields = [];
+
+        foreach ($header as $index => $title) {
+            $key = str_replace(' ', '_', Str::lower(trim((string) $title)));
+
+            if (isset(self::COLUMNS[$key])) {
+                $fields[$index] = self::COLUMNS[$key];
+            }
+        }
+
+        $missing = array_diff_key(self::REQUIRED_COLUMNS, array_flip($fields));
 
         if ($missing !== []) {
-            fclose($handle);
-
             throw $this->fileError(
                 'Kolom wajib tidak ditemukan: '.implode(', ', $missing).'. Gunakan template dari halaman ini.',
             );
         }
 
         $rows = [];
-        $line = 1;
 
-        while (($cells = fgetcsv($handle, null, $delimiter, '"', '')) !== false) {
-            $line++;
+        foreach ($records as $line => $cells) {
+            $row = [];
 
-            if (trim(implode('', array_map('strval', $cells))) === '') {
+            foreach ($fields as $index => $field) {
+                $row[$field] = $this->cellText($cells[$index] ?? null, $field);
+            }
+
+            if (array_filter($row, fn ($value) => $value !== null) === []) {
                 continue;
             }
 
             if (count($rows) === self::MAX_ROWS) {
-                fclose($handle);
-
                 throw $this->fileError('Satu file berisi paling banyak '.number_format(self::MAX_ROWS, 0, ',', '.')
                     .' produk. Pecah menjadi beberapa file.');
             }
 
-            $row = [];
-
-            foreach ($fields as $index => $field) {
-                if ($field !== null) {
-                    $value = trim((string) ($cells[$index] ?? ''));
-                    $row[$field] = $value === '' ? null : $value;
-                }
-            }
-
-            $rows[$line] = $this->normalize($row);
+            $rows[$line] = $row;
         }
-
-        fclose($handle);
 
         if ($rows === []) {
             throw $this->fileError('File tidak berisi data produk.');
@@ -154,20 +210,27 @@ class ProductImportService
         return $rows;
     }
 
-    /** SKU disimpan dalam huruf besar (sama dengan form) dan angka diubah ke format database. */
-    private function normalize(array $row): array
+    /**
+     * Nilai sel menjadi teks untuk validasi. Angka dari sel Excel sudah pasti nilainya, jadi
+     * langsung ditulis ulang; angka ketikan di CSV dibaca dengan aturan pemisah ribuan/desimal.
+     */
+    private function cellText(string|float|null $value, string $field): ?string
     {
-        if (isset($row['sku'])) {
-            $row['sku'] = Str::upper($row['sku']);
+        if (is_float($value)) {
+            return rtrim(rtrim(sprintf('%.10F', $value), '0'), '.');
         }
 
-        foreach (self::NUMBER_FIELDS as $field) {
-            if (isset($row[$field])) {
-                $row[$field] = $this->number($row[$field]);
-            }
+        $text = trim((string) $value);
+
+        if ($text === '') {
+            return null;
         }
 
-        return $row;
+        if ($field === 'sku') {
+            return Str::upper($text);
+        }
+
+        return in_array($field, self::NUMBER_FIELDS, true) ? $this->number($text) : $text;
     }
 
     /**

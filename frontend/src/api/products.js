@@ -1,4 +1,5 @@
 import apiClient from "./client";
+import { downloadApiFile } from "./files";
 
 // Awalan label cache semua data produk. Menyegarkan awalan ini
 // (invalidateQueries) ikut menyegarkan daftar dan detail produk.
@@ -43,8 +44,18 @@ export async function createProduct(payload) {
   return response.data;
 }
 
-// Hasil berupa { message, data: { imported, categories_created } }. Jika ada baris yang salah
-// (422), daftar kesalahannya ada di errors.file dan tidak ada produk yang disimpan.
+// Template Excel untuk impor produk. Hasil: { blob, filename }.
+export function downloadImportTemplate() {
+  return downloadApiFile(
+    "/products/import/template",
+    {},
+    "template-impor-produk.xlsx",
+  );
+}
+
+// file: .xlsx atau .csv. Hasil berupa { message, data: { imported, categories_created } }.
+// Jika ada baris yang salah (422), daftar kesalahannya ada di errors.file dan tidak ada
+// produk yang disimpan.
 export async function importProducts(file) {
   const formData = new FormData();
   formData.append("file", file);

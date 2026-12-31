@@ -74,7 +74,8 @@ Route::prefix('v1')->group(function () {
 
             Route::middleware('can:products.manage')->group(function () {
                 Route::post('/products', [ProductController::class, 'store']);
-                Route::post('/products/import', ProductImportController::class);
+                Route::get('/products/import/template', [ProductImportController::class, 'template']);
+                Route::post('/products/import', [ProductImportController::class, 'store']);
                 Route::put('/products/{product}', [ProductController::class, 'update']);
                 Route::post('/products/{product}/image', [ProductImageController::class, 'store']);
                 Route::delete('/products/{product}/image', [ProductImageController::class, 'destroy']);

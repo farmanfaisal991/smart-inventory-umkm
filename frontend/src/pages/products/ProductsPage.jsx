@@ -153,7 +153,7 @@ function ProductsPage() {
             Tambah produk
           </Button>
           <Button variant="secondary" to="/products/import" className="sm:w-40">
-            Impor CSV
+            Impor Excel
           </Button>
         </div>
       )}

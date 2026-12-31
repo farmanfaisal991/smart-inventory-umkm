@@ -2,7 +2,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Download, FileUp } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { importProducts } from "../../api/products";
+import { downloadImportTemplate, importProducts } from "../../api/products";
+import Alert from "../../components/ui/Alert";
 import BackLink from "../../components/ui/BackLink";
 import Button from "../../components/ui/Button";
 import PageHeader from "../../components/ui/PageHeader";
@@ -11,26 +12,10 @@ import { saveFile } from "../../utils/download";
 
 // Sama dengan batas backend (ProductImportRequest dan ProductImportService).
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
-
-// Pemisah titik koma agar langsung terbaca per kolom di Excel berbahasa Indonesia.
-const TEMPLATE_ROWS = [
-  [
-    "sku",
-    "nama",
-    "kategori",
-    "satuan",
-    "harga_beli",
-    "harga_jual",
-    "stok_minimum",
-    "stok_awal",
-    "deskripsi",
-  ],
-  ["BRS-5", "Beras Ramos 5 kg", "Sembako", "karung", "68000", "75000", "5", "20", ""],
-  ["MNY-2", "Minyak Goreng 2 L", "Sembako", "pouch", "32000", "36500", "6", "12", "Kemasan pouch"],
-];
+const ACCEPTED_EXTENSIONS = [".xlsx", ".csv"];
 
 const COLUMN_GUIDE = [
-  ["sku", true, "Kode unik: huruf, angka, - dan _. Boleh diisi nomor barcode kemasan."],
+  ["sku", true, "Kode unik: huruf, angka, - dan _. Boleh diisi nomor barcode kemasan (kolom ini berformat Teks)."],
   ["nama", true, "Nama produk."],
   ["kategori", false, "Nama kategori. Dibuat otomatis jika belum ada."],
   ["satuan", true, "Mis. pcs, kg, karung."],
@@ -49,22 +34,15 @@ const FILE_INPUT_CLASS = [
 
 const SECTION_CLASS = "rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm";
 
-function downloadTemplate() {
-  const csv = TEMPLATE_ROWS.map((row) => row.join(";")).join("\r\n");
-  // \uFEFF (BOM) membuat Excel membaca huruf non-ASCII dengan benar.
-  saveFile(
-    new Blob(["\uFEFF", csv, "\r\n"], { type: "text/csv;charset=utf-8" }),
-    "template-impor-produk.csv",
-  );
-}
-
 function fileError(file) {
   if (!file) {
-    return "Pilih file CSV terlebih dahulu.";
+    return "Pilih file Excel atau CSV terlebih dahulu.";
   }
 
-  if (!file.name.toLowerCase().endsWith(".csv")) {
-    return "File harus berformat CSV (.csv). Di Excel: File › Save As › CSV.";
+  const name = file.name.toLowerCase();
+
+  if (!ACCEPTED_EXTENSIONS.some((extension) => name.endsWith(extension))) {
+    return "File harus berformat Excel (.xlsx) atau CSV (.csv).";
   }
 
   if (file.size > MAX_FILE_SIZE) {
@@ -76,14 +54,20 @@ function fileError(file) {
 
 /**
  * Halaman Impor produk (/products/import), untuk izin products.manage.
- * Urutan tampilan: unduh template beserta panduan kolom, lalu unggah file. Jika ada baris yang
- * salah, daftar kesalahan dari server ditampilkan dan tidak ada produk yang disimpan.
+ * Urutan tampilan: unduh template Excel beserta panduan kolom, lalu unggah file (.xlsx atau
+ * .csv). Jika ada baris yang salah, daftar kesalahan dari server ditampilkan dan tidak ada
+ * produk yang disimpan.
  */
 function ProductImportPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [file, setFile] = useState(null);
   const [error, setError] = useState("");
+
+  const templateMutation = useMutation({
+    mutationFn: downloadImportTemplate,
+    onSuccess: ({ blob, filename }) => saveFile(blob, filename),
+  });
 
   const importMutation = useMutation({
     mutationFn: importProducts,
@@ -119,7 +103,7 @@ function ProductImportPage() {
 
       <PageHeader
         title="Impor produk"
-        description="Tambahkan banyak produk sekaligus dari file CSV (Excel atau Google Sheets)."
+        description="Tambahkan banyak produk sekaligus dari file Excel atau CSV."
       />
 
       <section className={SECTION_CLASS}>
@@ -127,16 +111,26 @@ function ProductImportPage() {
           1. Siapkan file
         </h2>
         <p className="mt-1 text-sm text-stone-500">
-          Unduh template, isi satu produk per baris, lalu simpan sebagai CSV.
-          Kolom bertanda * wajib diisi.
+          Unduh template Excel, ganti baris contoh dengan produk Anda (satu
+          produk per baris), lalu simpan. Kolom bertanda * wajib diisi.
         </p>
 
         <div className="mt-4 sm:w-56">
-          <Button variant="secondary" onClick={downloadTemplate}>
+          <Button
+            variant="secondary"
+            loading={templateMutation.isPending}
+            onClick={() => templateMutation.mutate()}
+          >
             <Download size={16} aria-hidden="true" className="mr-2" />
-            Unduh template CSV
+            Unduh template Excel
           </Button>
         </div>
+
+        {templateMutation.isError && (
+          <div className="mt-3">
+            <Alert type="error">{getErrorMessage(templateMutation.error)}</Alert>
+          </div>
+        )}
 
         <dl className="mt-5 divide-y divide-stone-100 rounded-xl border border-stone-200 text-sm">
           {COLUMN_GUIDE.map(([column, required, description]) => (
@@ -151,8 +145,8 @@ function ProductImportPage() {
         </dl>
 
         <p className="mt-3 text-xs text-stone-500">
-          SKU berupa angka panjang (barcode)? Format kolom SKU sebagai Teks di
-          Excel agar tidak berubah menjadi 8,99E+12.
+          File CSV juga bisa dipakai, mis. hasil unduhan Google Sheets, dengan
+          judul kolom yang sama.
         </p>
       </section>
 
@@ -167,12 +161,12 @@ function ProductImportPage() {
 
         <div className="mt-4">
           <label htmlFor="import-file" className="block text-sm font-medium text-stone-700">
-            File CSV
+            File Excel atau CSV
           </label>
           <input
             id="import-file"
             type="file"
-            accept=".csv,text/csv"
+            accept=".xlsx,.csv"
             onChange={handleFileChange}
             className={`mt-1.5 ${FILE_INPUT_CLASS}`}
           />
