@@ -24,6 +24,15 @@ class SaleResource extends JsonResource
                 'label' => $this->status->label(),
             ],
             'customer_name' => $this->customer_name,
+            'payment_method' => [
+                'value' => $this->payment_method->value,
+                'label' => $this->payment_method->label(),
+            ],
+            'customer' => $this->whenLoaded('customer', fn ($customer) => [
+                'id' => $customer->id,
+                'name' => $customer->name,
+                'is_archived' => $customer->trashed(),
+            ]),
             'total_amount' => $this->total_amount,
             'estimated_profit' => $this->when(
                 $this->relationLoaded('items') && $request->user()->can('products.view_cost'),

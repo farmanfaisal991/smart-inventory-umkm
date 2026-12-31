@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Data demo lokal: dua tenant dengan anggota (owner, admin, staff), kategori,
- * supplier, dan produk berstok awal.
+ * supplier, pelanggan, dan produk berstok awal.
  *
  * Password seluruh akun demo: "password". Tidak dijalankan di environment production.
  */
@@ -42,6 +42,11 @@ class DemoSeeder extends Seeder
                 ['CV Sumber Pangan', 'Hendra', '081300000001'],
                 ['PT Segar Minuman', 'Rina', '081300000002'],
             ],
+            // [nama, telepon, batas kasbon (null = tanpa batas)]
+            'customers' => [
+                ['Bu Sari', '081211112222', 500000],
+                ['Pak Joko', '081233334444', null],
+            ],
             // [kategori, sku, nama, satuan, harga beli, harga jual, stok minimum, stok awal]
             'products' => [
                 ['Sembako', 'BRS-5', 'Beras Premium 5 kg', 'karung', 68000, 75000, 5, 20],
@@ -70,6 +75,9 @@ class DemoSeeder extends Seeder
             'categories' => ['Pakaian', 'Aksesoris'],
             'suppliers' => [
                 ['Konveksi Maju Jaya', 'Agus', '081300000003'],
+            ],
+            'customers' => [
+                ['Mbak Rina', '081255556666', 300000],
             ],
             'products' => [
                 // SKU PRD-001 sama dengan tenant lain untuk memverifikasi keunikan per bisnis.
@@ -114,6 +122,10 @@ class DemoSeeder extends Seeder
 
             foreach ($data['suppliers'] as [$name, $contact, $phone]) {
                 $business->suppliers()->create(['name' => $name, 'contact_name' => $contact, 'phone' => $phone]);
+            }
+
+            foreach ($data['customers'] as [$name, $phone, $creditLimit]) {
+                $business->customers()->create(['name' => $name, 'phone' => $phone, 'credit_limit' => $creditLimit]);
             }
 
             // Stok awal dicatat lewat StockService (movement "initial"), sama seperti tambah produk dari API.

@@ -65,6 +65,11 @@ function Receipt({ sale, business }) {
         <span>TOTAL</span>
         <span>{formatCurrency(sale.total_amount)}</span>
       </div>
+      <ReceiptRow label="Bayar">
+        {sale.payment_method.value === "kasbon"
+          ? "Kasbon (belum dibayar)"
+          : sale.payment_method.label}
+      </ReceiptRow>
 
       <div className={DIVIDER_CLASS} />
 

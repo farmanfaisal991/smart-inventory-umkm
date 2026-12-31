@@ -8,6 +8,8 @@ function SaleCreatePage() {
   const location = useLocation();
   // Daftar penjualan (beserta filternya) tempat pengguna menekan Catat penjualan.
   const backTo = location.state?.from ?? "/sales";
+  // Dibuka dari halaman pelanggan (Catat penjualan kasbon): cara bayar langsung Kasbon.
+  const kasbonCustomer = location.state?.kasbonCustomer ?? null;
 
   // replace: tombol Back tidak membuka lagi form yang sudah disimpan.
   // created: halaman detail menampilkan tombol Catat penjualan lagi.
@@ -34,7 +36,11 @@ function SaleCreatePage() {
         title="Catat penjualan"
         description="Pilih barang yang terjual. Stok langsung berkurang saat nota disimpan."
       />
-      <SaleForm onCancel={handleCancel} onSaved={handleSaved} />
+      <SaleForm
+        initialCustomer={kasbonCustomer}
+        onCancel={handleCancel}
+        onSaved={handleSaved}
+      />
     </>
   );
 }

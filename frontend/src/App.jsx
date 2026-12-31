@@ -37,6 +37,10 @@ const SalesPage = lazy(() => import("./pages/sales/SalesPage"));
 const SaleDetailPage = lazy(() => import("./pages/sales/SaleDetailPage"));
 const SaleCreatePage = lazy(() => import("./pages/sales/SaleCreatePage"));
 const SaleReceiptPage = lazy(() => import("./pages/sales/SaleReceiptPage"));
+const CustomersPage = lazy(() => import("./pages/customers/CustomersPage"));
+const CustomerDetailPage = lazy(() => import("./pages/customers/CustomerDetailPage"));
+const CustomerCreatePage = lazy(() => import("./pages/customers/CustomerCreatePage"));
+const CustomerEditPage = lazy(() => import("./pages/customers/CustomerEditPage"));
 const MovementsPage = lazy(() => import("./pages/movements/MovementsPage"));
 const OpnamesPage = lazy(() => import("./pages/opname/OpnamesPage"));
 const OpnameDetailPage = lazy(() => import("./pages/opname/OpnameDetailPage"));
@@ -161,6 +165,29 @@ function App() {
                   <Route path="/sales" element={<SalesPage />} />
                   <Route path="/sales/new" element={<SaleCreatePage />} />
                   <Route path="/sales/:saleId" element={<SaleDetailPage />} />
+                </Route>
+
+                <Route
+                  element={<PermissionRoute permission="customers.view" />}
+                >
+                  <Route path="/customers" element={<CustomersPage />} />
+                  <Route
+                    path="/customers/:customerId"
+                    element={<CustomerDetailPage />}
+                  />
+                </Route>
+
+                <Route
+                  element={<PermissionRoute permission="customers.manage" />}
+                >
+                  <Route
+                    path="/customers/new"
+                    element={<CustomerCreatePage />}
+                  />
+                  <Route
+                    path="/customers/:customerId/edit"
+                    element={<CustomerEditPage />}
+                  />
                 </Route>
 
                 <Route

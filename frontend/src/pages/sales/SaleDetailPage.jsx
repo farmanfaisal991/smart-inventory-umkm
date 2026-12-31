@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Printer } from "lucide-react";
 import { useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { fetchSale, saleDetailKey } from "../../api/sales";
 import Alert from "../../components/ui/Alert";
 import BackLink from "../../components/ui/BackLink";
@@ -172,13 +172,41 @@ function SaleItems({ sale }) {
   );
 }
 
+// Kasbon menautkan ke halaman pelanggan (sisa kasbon dan pembayarannya).
+function PaymentMethod({ sale, canViewCustomers }) {
+  if (sale.payment_method.value !== "kasbon") {
+    return sale.payment_method.label;
+  }
+
+  const customer = sale.customer;
+
+  return (
+    <>
+      Kasbon ·{" "}
+      {customer && canViewCustomers && !customer.is_archived ? (
+        <Link
+          to={`/customers/${customer.id}`}
+          className="text-blue-700 underline-offset-2 hover:underline"
+        >
+          {customer.name}
+        </Link>
+      ) : (
+        (customer?.name ?? sale.customer_name)
+      )}
+    </>
+  );
+}
+
 // Rincian nota dan jejak pengguna (dicatat, dibatalkan) pada zona waktu toko.
-function SaleInfo({ sale, timeZone }) {
+function SaleInfo({ sale, timeZone, canViewCustomers }) {
   return (
     <section className={`${SECTION_CLASS} md:self-start`}>
       <h2 className="text-sm text-stone-500">Rincian</h2>
       <dl className="mt-3 space-y-3 text-sm">
         <DetailItem label="Pembeli">{customerName(sale)}</DetailItem>
+        <DetailItem label="Cara bayar">
+          <PaymentMethod sale={sale} canViewCustomers={canViewCustomers} />
+        </DetailItem>
         <DetailItem label="Tanggal penjualan">
           {formatDate(sale.sale_date)}
         </DetailItem>
@@ -304,6 +332,9 @@ function SaleDetailPage() {
 
           <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1">
             <SaleStatusBadge status={sale.status} />
+            {sale.payment_method.value === "kasbon" && (
+              <Badge tone="warning">Kasbon</Badge>
+            )}
             <p className="text-sm text-stone-500">
               {sale.status.value === "completed"
                 ? "Stok sudah berkurang."
@@ -327,7 +358,11 @@ function SaleDetailPage() {
 
           <div className="grid gap-4 md:grid-cols-3">
             <SaleItems sale={sale} />
-            <SaleInfo sale={sale} timeZone={business.timezone} />
+            <SaleInfo
+              sale={sale}
+              timeZone={business.timezone}
+              canViewCustomers={can("customers.view")}
+            />
           </div>
 
           <Modal

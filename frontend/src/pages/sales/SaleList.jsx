@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router";
+import Badge from "../../components/ui/Badge";
 import EmptyState from "../../components/ui/EmptyState";
 import { formatDate } from "../../utils/date";
 import { formatCurrency } from "../../utils/format";
@@ -17,7 +18,12 @@ function SaleCard({ sale, showCreator }) {
     <>
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm font-medium text-stone-900">{sale.sale_number}</p>
-        <SaleStatusBadge status={sale.status} />
+        <span className="flex shrink-0 gap-1">
+          {sale.payment_method.value === "kasbon" && (
+            <Badge tone="warning">Kasbon</Badge>
+          )}
+          <SaleStatusBadge status={sale.status} />
+        </span>
       </div>
       <p className="mt-0.5 truncate text-xs text-stone-500">
         {formatDate(sale.sale_date)} · {customerName(sale)}
@@ -126,7 +132,12 @@ function SaleList({ sales, emptyMessage, showCreator }) {
                   </p>
                 </td>
                 <td className={CELL}>
-                  <SaleStatusBadge status={sale.status} />
+                  <span className="flex flex-wrap gap-1">
+                    <SaleStatusBadge status={sale.status} />
+                    {sale.payment_method.value === "kasbon" && (
+                      <Badge tone="warning">Kasbon</Badge>
+                    )}
+                  </span>
                 </td>
               </tr>
             ))}

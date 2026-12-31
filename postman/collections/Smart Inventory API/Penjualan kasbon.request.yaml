@@ -1,0 +1,29 @@
+$kind: http-request
+url: "{{base_url}}/sales"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "sale_date": "{{today}}",
+        "payment_method": "kasbon",
+        "customer_id": {{customer_id}},
+        "items": [
+            { "product_id": 1, "quantity": 1, "unit_price": 75000 }
+        ],
+        "idempotency_key": "{{$guid}}"
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      // Tanggal penjualan = hari ini (YYYY-MM-DD); product_id 1 dapat diganti sesuai data.
+      pm.variables.set('today', new Date().toISOString().slice(0, 10));
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Nota kasbon tersimpan', () => {
+          pm.response.to.have.status(201);
+          pm.expect(pm.response.json().data.payment_method.value).to.eql('kasbon');
+      });
+    language: text/javascript
+order: 45000

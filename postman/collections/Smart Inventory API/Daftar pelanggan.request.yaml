@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{base_url}}/customers?balance=outstanding"
+method: GET
+queryParams:
+  balance: outstanding
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Daftar pelanggan dengan ringkasan kasbon', () => {
+          pm.response.to.have.status(200);
+          pm.expect(pm.response.json().summary).to.have.property('total_outstanding');
+      });
+    language: text/javascript
+order: 43000

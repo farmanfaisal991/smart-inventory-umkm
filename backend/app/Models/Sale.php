@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PaymentMethod;
 use App\Enums\SaleStatus;
 use App\Models\Concerns\BelongsToBusiness;
 use App\Support\LikePattern;
@@ -15,8 +16,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Nota penjualan. sale_number, status, total_amount, idempotency_key, dan kolom audit
- * dikelola SaleService, sehingga tidak fillable.
+ * Nota penjualan. sale_number, status, total_amount, payment_method, customer_id,
+ * idempotency_key, dan kolom audit dikelola SaleService, sehingga tidak fillable.
  */
 #[Fillable(['sale_date', 'customer_name', 'notes'])]
 class Sale extends Model
@@ -28,6 +29,7 @@ class Sale extends Model
         return [
             'sale_date' => 'date',
             'status' => SaleStatus::class,
+            'payment_method' => PaymentMethod::class,
             'total_amount' => 'decimal:2',
             'cancelled_at' => 'datetime',
         ];
@@ -36,6 +38,12 @@ class Sale extends Model
     public function items(): HasMany
     {
         return $this->hasMany(SaleItem::class);
+    }
+
+    // Pelanggan nota kasbon. withTrashed: nota lama tetap menampilkan pelanggan yang diarsipkan.
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class)->withTrashed();
     }
 
     public function stockMovements(): HasMany

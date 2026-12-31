@@ -38,6 +38,8 @@ class DashboardService
 
     private const OUT_TYPES = [MovementType::Out, MovementType::Sale];
 
+    public function __construct(private readonly KasbonService $kasbonService) {}
+
     public function summary(Business $business, User $user): array
     {
         $today = now($business->timezone)->toImmutable()->startOfDay();
@@ -56,6 +58,11 @@ class DashboardService
 
         if ($user->can('purchases.manage')) {
             $summary['purchases'] = $this->purchaseSummary($today);
+        }
+
+        // Total kasbon pelanggan yang belum dibayar.
+        if ($user->can('customers.view')) {
+            $summary['kasbon'] = $this->kasbonService->outstandingSummary();
         }
 
         return $summary;

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\MovementType;
+use App\Enums\PaymentMethod;
 use App\Enums\SaleStatus;
 use App\Exceptions\SaleException;
 use App\Models\Business;
@@ -10,6 +11,7 @@ use App\Models\Product;
 use App\Models\Sale;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -21,23 +23,29 @@ use Illuminate\Validation\ValidationException;
  * Status: completed -> cancelled. Semua barang dalam satu nota berhasil atau gagal bersama
  * (satu database transaction). Produk dikunci berurutan menurut id agar dua transaksi yang
  * memakai produk yang sama tidak saling menunggu (deadlock). Perubahan stok selalu melalui
- * StockService.
+ * StockService. Nota kasbon menambah sisa kasbon pelanggan (lihat KasbonService).
  */
 class SaleService
 {
     // Batas kolom DECIMAL(15,2) untuk subtotal dan total.
     private const MAX_AMOUNT = '9999999999999.99';
 
-    public function __construct(private readonly StockService $stockService) {}
+    public function __construct(
+        private readonly StockService $stockService,
+        private readonly KasbonService $kasbonService,
+    ) {}
 
     /**
      * Menyimpan nota dan mengurangi stok setiap barang.
      *
+     * $attributes: sale_date, customer_name, notes, payment_method (paid|kasbon), customer_id
+     * (wajib untuk kasbon).
      * $items: [['product_id' => int, 'quantity' => numeric, 'unit_price' => numeric], ...]
      * idempotency_key yang sudah pernah dipakai mengembalikan nota lama tanpa mengubah stok
      * ($sale->wasRecentlyCreated bernilai false).
      *
-     * @throws ValidationException produk tidak tersedia atau stok tidak cukup (error per barang)
+     * @throws ValidationException produk tidak tersedia, stok tidak cukup (error per barang),
+     *                             atau batas kasbon pelanggan terlampaui
      */
     public function create(Business $business, array $attributes, array $items, string $idempotencyKey): Sale
     {
@@ -58,17 +66,30 @@ class SaleService
             $products = $this->lockProducts(array_column($items, 'product_id'));
             $this->ensureSellable($items, $products);
 
-            $sale = new Sale($attributes);
+            $paymentMethod = PaymentMethod::from($attributes['payment_method'] ?? PaymentMethod::Paid->value);
+            $customer = $paymentMethod === PaymentMethod::Kasbon
+                ? $this->kasbonService->lockCustomer((int) $attributes['customer_id'])
+                : null;
+
+            $sale = new Sale(Arr::only($attributes, ['sale_date', 'customer_name', 'notes']));
             $sale->forceFill([
                 'business_id' => $business->id,
                 'sale_number' => $this->nextNumber($business),
                 'status' => SaleStatus::Completed,
+                'payment_method' => $paymentMethod,
+                'customer_id' => $customer?->id,
+                // Nama pelanggan ikut disimpan di nota agar tampil di cetakan dan pencarian nota.
+                'customer_name' => $customer?->name ?? ($attributes['customer_name'] ?? null),
                 'idempotency_key' => $idempotencyKey,
                 'created_by' => Auth::id(),
             ]);
             $sale->save();
 
             $this->saveItems($sale, $items, $products);
+
+            if ($customer) {
+                $this->kasbonService->ensureWithinLimit($customer);
+            }
 
             foreach ($items as $item) {
                 $this->stockService->record(
@@ -110,6 +131,10 @@ class SaleService
 
             if ($archived->isNotEmpty()) {
                 throw SaleException::archivedProducts($archived->pluck('name')->values()->all());
+            }
+
+            if ($locked->payment_method === PaymentMethod::Kasbon) {
+                $this->kasbonService->ensureSaleCanBeCancelled($locked);
             }
 
             foreach ($movements as $movement) {

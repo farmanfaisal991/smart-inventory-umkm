@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{base_url}}/customers"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "name": "Bu Rina",
+        "phone": "0812-5555-6666",
+        "credit_limit": 300000
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Pelanggan dibuat', () => {
+          pm.response.to.have.status(201);
+          pm.collectionVariables.set('customer_id', pm.response.json().data.id);
+      });
+    language: text/javascript
+order: 44000

@@ -4,6 +4,8 @@ use App\Http\Controllers\Api\V1\ActivityLogController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BusinessController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\CustomerController;
+use App\Http\Controllers\Api\V1\CustomerPaymentController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\MemberController;
@@ -113,6 +115,32 @@ Route::prefix('v1')->group(function () {
 
             Route::middleware('can:sales.cancel')->group(function () {
                 Route::post('/sales/{sale}/cancel', [SaleController::class, 'cancel']);
+            });
+
+            // Pelanggan dan kasbon. Staf boleh melihat sisa kasbon dan menerima pembayaran;
+            // mengelola pelanggan dan membatalkan pembayaran khusus pemilik/admin.
+            Route::middleware('can:customers.view')->group(function () {
+                Route::get('/customers', [CustomerController::class, 'index']);
+                Route::get('/customers/{customer}', [CustomerController::class, 'show']);
+                Route::get('/customers/{customer}/ledger', [CustomerController::class, 'ledger']);
+            });
+
+            Route::middleware('can:customers.manage')->group(function () {
+                Route::post('/customers', [CustomerController::class, 'store']);
+                Route::put('/customers/{customer}', [CustomerController::class, 'update']);
+                Route::delete('/customers/{customer}', [CustomerController::class, 'destroy']);
+
+                // withTrashed(): pelanggan yang diarsipkan tetap ditemukan oleh route model binding.
+                Route::post('/customers/{customer}/restore', [CustomerController::class, 'restore'])
+                    ->withTrashed();
+            });
+
+            Route::middleware('can:kasbon.pay')->group(function () {
+                Route::post('/customers/{customer}/payments', [CustomerPaymentController::class, 'store']);
+            });
+
+            Route::middleware('can:kasbon.cancel')->group(function () {
+                Route::post('/customer-payments/{customerPayment}/cancel', [CustomerPaymentController::class, 'cancel']);
             });
 
             // Laporan pembelian juga memerlukan reports.purchases (diperiksa di ReportController).

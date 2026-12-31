@@ -17,6 +17,7 @@ import PageHeader from "../../components/ui/PageHeader";
 import useAuth from "../../hooks/useAuth";
 import { formatDate } from "../../utils/date";
 import { formatCurrency, formatQuantity } from "../../utils/format";
+import KasbonSummary from "./KasbonSummary";
 import MovementChart from "./MovementChart";
 import PurchaseSummary from "./PurchaseSummary";
 import QuickActions from "./QuickActions";
@@ -246,6 +247,9 @@ function DashboardPage() {
             <div className="space-y-4">
               <StockAlerts className={PANEL_CLASS} stock={data.stock} />
               <QuickActions className={PANEL_CLASS} />
+              {data.kasbon && (
+                <KasbonSummary className={PANEL_CLASS} kasbon={data.kasbon} />
+              )}
               {data.purchases && (
                 <PurchaseSummary
                   className={PANEL_CLASS}

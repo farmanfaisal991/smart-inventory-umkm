@@ -20,6 +20,7 @@ return [
             'suppliers.manage',
             'purchases.manage', 'purchases.cancel_completed',
             'sales.record', 'sales.view_all', 'sales.cancel',
+            'customers.view', 'customers.manage', 'kasbon.pay', 'kasbon.cancel',
             'stock.record', 'stock.reverse', 'stock.history.view_all',
             'opname.manage',
             'reports.view', 'reports.purchases',
@@ -33,6 +34,7 @@ return [
             'suppliers.manage',
             'purchases.manage',
             'sales.record', 'sales.view_all', 'sales.cancel',
+            'customers.view', 'customers.manage', 'kasbon.pay', 'kasbon.cancel',
             'stock.record', 'stock.reverse', 'stock.history.view_all',
             'opname.manage',
             'reports.view',
@@ -43,6 +45,7 @@ return [
             'products.view',
             'categories.view',
             'sales.record',
+            'customers.view', 'kasbon.pay',
             'stock.record',
         ],
 

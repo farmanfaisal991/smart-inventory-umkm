@@ -1,5 +1,6 @@
 import {
   ArrowLeftRight,
+  BookUser,
   ChartColumn,
   ClipboardCheck,
   History,
@@ -64,6 +65,12 @@ const ITEMS = {
     icon: ReceiptText,
     permission: "sales.record",
   },
+  customers: {
+    to: "/customers",
+    label: "Pelanggan & Kasbon",
+    icon: BookUser,
+    permission: "customers.view",
+  },
   purchases: {
     to: "/purchases",
     label: "Pembelian",
@@ -116,7 +123,7 @@ export const NAV_SECTIONS = [
   {
     id: "transactions",
     title: "Transaksi",
-    items: [ITEMS.sales, ITEMS.purchases, ITEMS.suppliers],
+    items: [ITEMS.sales, ITEMS.customers, ITEMS.purchases, ITEMS.suppliers],
   },
   {
     id: "store",

@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
+import { CUSTOMERS_QUERY_KEY } from "../../api/customers";
 import { PRODUCTS_QUERY_KEY } from "../../api/products";
 import {
   createSale,
@@ -20,6 +21,8 @@ import {
 } from "../../utils/format";
 import { formatCents, lineTotalCents } from "../../utils/money";
 import { createUuid } from "../../utils/uuid";
+import CustomerPicker from "../customers/CustomerPicker";
+import { remainingLimit } from "../customers/customerText";
 import { ProductSearch } from "../stock/ProductPicker";
 import SaleItemRow from "./SaleItemRow";
 
@@ -30,7 +33,13 @@ const MAX_ITEMS = 100;
 const SECTION_CLASS = "space-y-4 rounded-lg border border-stone-200 p-4";
 const SECTION_TITLE_CLASS = "text-sm font-medium text-stone-900";
 
-function validate(form, dateRange) {
+const PAYMENT_OPTIONS = [
+  { value: "paid", label: "Lunas", hint: "Dibayar sekarang (tunai atau transfer)." },
+  { value: "kasbon", label: "Kasbon", hint: "Dibayar nanti, dicatat sebagai utang pelanggan." },
+];
+
+// totalCents: total nota dalam sen, untuk memeriksa sisa batas kasbon pelanggan.
+function validate(form, dateRange, totalCents) {
   const errors = {};
 
   if (form.items.length === 0) {
@@ -70,15 +79,30 @@ function validate(form, dateRange) {
     errors.sale_date = "Tanggal penjualan paling lama 30 hari ke belakang.";
   }
 
+  // Batas kasbon diperiksa ulang server; angka sisa batas di sini dari saat pelanggan dipilih.
+  if (form.payment_method === "kasbon") {
+    const available = form.customer ? remainingLimit(form.customer) : null;
+
+    if (!form.customer) {
+      errors.customer_id = "Pilih pelanggan untuk penjualan kasbon.";
+    } else if (available !== null && totalCents > BigInt(Math.round(available * 100))) {
+      errors.customer_id = `Melebihi batas kasbon ${form.customer.name}. Sisa batas ${formatCents(BigInt(Math.round(available * 100)))}.`;
+    }
+  }
+
   return errors;
 }
 
 // Kolom opsional yang kosong dikirim null; jumlah dan harga dikirim sebagai teks angka,
-// mis. "2.5".
+// mis. "2.5". Nota kasbon memakai nama pelanggan, jadi nama pembeli tidak dikirim.
 function toPayload(form) {
+  const kasbon = form.payment_method === "kasbon";
+
   return {
     sale_date: form.sale_date,
-    customer_name: form.customer_name.trim() || null,
+    customer_name: kasbon ? null : form.customer_name.trim() || null,
+    payment_method: form.payment_method,
+    customer_id: kasbon ? form.customer?.id : null,
     notes: form.notes.trim() || null,
     items: form.items.map((item) => ({
       product_id: item.product.id,
@@ -123,6 +147,7 @@ function fieldOrder(items) {
         (field) => `items.${product.id}.${field}`,
       ),
     ),
+    "customer_id",
     "customer_name",
     "sale_date",
     "notes",
@@ -131,21 +156,25 @@ function fieldOrder(items) {
 
 /**
  * Form catat penjualan (nota baru).
- * Tampilan: pencarian produk, daftar barang dan total, rincian nota (pembeli, tanggal,
- * catatan), lalu tombol Simpan penjualan. Tidak ada dialog konfirmasi; nota yang keliru
- * dibatalkan dari halaman detail.
+ * Tampilan: pencarian produk, daftar barang dan total, rincian nota (cara bayar, pelanggan
+ * untuk kasbon atau nama pembeli, tanggal, catatan), lalu tombol Simpan penjualan. Tidak ada
+ * dialog konfirmasi; nota yang keliru dibatalkan dari halaman detail.
+ * initialCustomer: pelanggan dari halaman Pelanggan; cara bayar langsung Kasbon.
  */
-function SaleForm({ onCancel, onSaved }) {
+function SaleForm({ initialCustomer = null, onCancel, onSaved }) {
   const queryClient = useQueryClient();
-  const { business } = useAuth();
+  const { business, can } = useAuth();
   const formRef = useRef(null);
   const itemsSectionRef = useRef(null);
+  const detailsSectionRef = useRef(null);
   const today = todayInTimeZone(business.timezone);
   const dateRange = { min: addDays(today, -MAX_DAYS_BACK), max: today };
   const [form, setForm] = useState({
     customer_name: "",
     sale_date: today,
     notes: "",
+    payment_method: initialCustomer ? "kasbon" : "paid",
+    customer: initialCustomer,
     items: [],
   });
   // Kode unik nota ini. Tetap sama saat Simpan diulang setelah gagal (mis. koneksi putus),
@@ -166,6 +195,8 @@ function SaleForm({ onCancel, onSaved }) {
 
     if (firstField === "items") {
       itemsSectionRef.current?.focus();
+    } else if (firstField === "customer_id") {
+      detailsSectionRef.current?.focus();
     } else if (firstField) {
       // Error produk tidak punya kolom sendiri; fokus ke kolom jumlah di baris yang sama.
       const name = firstField.replace(/\.product_id$/, ".quantity");
@@ -181,6 +212,8 @@ function SaleForm({ onCancel, onSaved }) {
       queryClient.invalidateQueries({ queryKey: SALE_LISTS_QUERY_KEY });
       // Stok produk di daftar dan detail produk ikut berkurang.
       queryClient.invalidateQueries({ queryKey: PRODUCTS_QUERY_KEY });
+      // Sisa kasbon pelanggan bertambah.
+      queryClient.invalidateQueries({ queryKey: CUSTOMERS_QUERY_KEY });
       onSaved(result.data, result.message);
     },
     onError: (error, { items }) => {
@@ -198,7 +231,16 @@ function SaleForm({ onCancel, onSaved }) {
   function handleChange(event) {
     const { name, value } = event.target;
     setForm((current) => ({ ...current, [name]: value }));
-    setFieldErrors((current) => ({ ...current, [name]: undefined }));
+    setFieldErrors((current) => ({
+      ...current,
+      [name]: undefined,
+      ...(name === "payment_method" ? { customer_id: undefined } : {}),
+    }));
+  }
+
+  function handleCustomerChange(customer) {
+    setForm((current) => ({ ...current, customer }));
+    setFieldErrors((current) => ({ ...current, customer_id: undefined }));
   }
 
   // Barang yang sudah ada di nota hanya bisa ditambahkan lagi lewat scan; jumlahnya ditambah 1.
@@ -258,7 +300,7 @@ function SaleForm({ onCancel, onSaved }) {
   function handleSave() {
     setErrorMessage("");
 
-    const errors = validate(form, dateRange);
+    const errors = validate(form, dateRange, total);
     setFieldErrors(errors);
 
     if (Object.keys(errors).length > 0) {
@@ -331,21 +373,83 @@ function SaleForm({ onCancel, onSaved }) {
         </div>
       </section>
 
-      <section className={SECTION_CLASS}>
+      <section
+        ref={detailsSectionRef}
+        tabIndex={-1}
+        className={`${SECTION_CLASS} outline-none`}
+      >
         <h2 className={SECTION_TITLE_CLASS}>Rincian nota</h2>
 
+        {/* Kasbon perlu memilih pelanggan, jadi hanya untuk pengguna yang boleh melihat pelanggan. */}
+        {can("customers.view") && (
+          <fieldset>
+            <legend className="text-sm font-medium text-stone-700">
+              Cara bayar
+            </legend>
+            <div className="mt-1.5 grid grid-cols-2 gap-2">
+              {PAYMENT_OPTIONS.map((option) => {
+                const selected = form.payment_method === option.value;
+
+                return (
+                  <label
+                    key={option.value}
+                    className={`flex cursor-pointer items-start gap-2 rounded-xl border p-3 text-sm transition-colors ${
+                      selected
+                        ? "border-blue-500 bg-blue-50 ring-1 ring-blue-500"
+                        : "border-stone-300 bg-white hover:bg-stone-50"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="payment_method"
+                      value={option.value}
+                      checked={selected}
+                      onChange={handleChange}
+                      className="mt-0.5 accent-blue-600"
+                    />
+                    <span>
+                      <span className="block font-medium text-stone-900">
+                        {option.label}
+                      </span>
+                      <span className="block text-xs text-stone-500">
+                        {option.hint}
+                      </span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+        )}
+
+        {form.payment_method === "kasbon" && (
+          <div>
+            <p className="mb-1.5 text-sm font-medium text-stone-700">
+              Pelanggan
+            </p>
+            <CustomerPicker
+              customer={form.customer}
+              onSelect={handleCustomerChange}
+              onClear={() => handleCustomerChange(null)}
+              error={fieldErrors.customer_id}
+            />
+          </div>
+        )}
+
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField
-            label="Nama pembeli (opsional)"
-            name="customer_name"
-            value={form.customer_name}
-            onChange={handleChange}
-            error={fieldErrors.customer_name}
-            hint="Kosongkan untuk pembeli umum."
-            placeholder="Mis. Bu Sari"
-            maxLength={100}
-            autoComplete="off"
-          />
+          {form.payment_method === "paid" && (
+            <TextField
+              label="Nama pembeli (opsional)"
+              name="customer_name"
+              value={form.customer_name}
+              onChange={handleChange}
+              error={fieldErrors.customer_name}
+              hint="Kosongkan untuk pembeli umum."
+              placeholder="Mis. Bu Sari"
+              maxLength={100}
+              autoComplete="off"
+            />
+          )}
           <TextField
             label="Tanggal penjualan"
             type="date"

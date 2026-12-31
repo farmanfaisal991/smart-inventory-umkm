@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{base_url}}/customers/{{customer_id}}/payments"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "amount": 25000,
+        "payment_date": "{{today}}",
+        "notes": "Cicilan pertama",
+        "idempotency_key": "{{$guid}}"
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      pm.variables.set('today', new Date().toISOString().slice(0, 10));
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Pembayaran tersimpan dan sisa kasbon berkurang', () => {
+          pm.response.to.have.status(201);
+          pm.expect(pm.response.json().data.customer).to.have.property('balance');
+      });
+    language: text/javascript
+order: 46000

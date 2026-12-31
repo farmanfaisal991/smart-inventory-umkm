@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\PaymentMethod;
 use App\Support\CurrentBusiness;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -14,6 +15,8 @@ use Illuminate\Validation\Rule;
  * - 1–100 barang; produk aktif, tidak diarsipkan, dan tidak boleh muncul dua kali.
  * - Harga jual wajib diisi dan boleh 0, mis. bonus "beli 2 gratis 1".
  * - Kecukupan stok diperiksa SaleService setelah produk dikunci.
+ * - Kasbon wajib memilih pelanggan aktif milik bisnis ini; batas kasbon diperiksa
+ *   KasbonService setelah total nota dihitung.
  */
 class SaleRequest extends FormRequest
 {
@@ -37,6 +40,15 @@ class SaleRequest extends FormRequest
                 "before_or_equal:{$today}",
             ],
             'customer_name' => ['nullable', 'string', 'max:100'],
+            'payment_method' => ['nullable', Rule::enum(PaymentMethod::class)],
+            'customer_id' => [
+                Rule::requiredIf(fn () => $this->input('payment_method') === PaymentMethod::Kasbon->value),
+                'nullable',
+                'integer',
+                Rule::exists('customers', 'id')
+                    ->where('business_id', $business->id)
+                    ->whereNull('deleted_at'),
+            ],
             'notes' => ['nullable', 'string', 'max:255'],
             'items' => ['required', 'array', 'min:1', 'max:100'],
             'items.*.product_id' => [
@@ -60,6 +72,8 @@ class SaleRequest extends FormRequest
         return [
             'sale_date.after_or_equal' => 'Tanggal penjualan paling lama 30 hari ke belakang.',
             'sale_date.before_or_equal' => 'Tanggal penjualan tidak boleh melewati hari ini.',
+            'customer_id.required' => 'Pilih pelanggan untuk penjualan kasbon.',
+            'customer_id.exists' => 'Pelanggan tidak ditemukan atau sudah diarsipkan.',
             'items.required' => 'Tambahkan minimal satu barang.',
             'items.min' => 'Tambahkan minimal satu barang.',
             'items.max' => 'Satu nota berisi paling banyak 100 barang.',
@@ -74,6 +88,8 @@ class SaleRequest extends FormRequest
         return [
             'sale_date' => 'tanggal penjualan',
             'customer_name' => 'nama pembeli',
+            'payment_method' => 'cara bayar',
+            'customer_id' => 'pelanggan',
             'notes' => 'catatan',
             'items.*.product_id' => 'produk',
             'items.*.quantity' => 'jumlah',
@@ -82,13 +98,15 @@ class SaleRequest extends FormRequest
         ];
     }
 
-    /** Data utama nota; kolom opsional yang tidak dikirim dianggap kosong. */
+    /** Data utama nota; kolom opsional yang tidak dikirim dianggap kosong (cara bayar: lunas). */
     public function saleAttributes(): array
     {
         return [
             'sale_date' => $this->validated('sale_date'),
             'customer_name' => $this->validated('customer_name'),
             'notes' => $this->validated('notes'),
+            'payment_method' => $this->validated('payment_method') ?? PaymentMethod::Paid->value,
+            'customer_id' => $this->validated('customer_id'),
         ];
     }
 }

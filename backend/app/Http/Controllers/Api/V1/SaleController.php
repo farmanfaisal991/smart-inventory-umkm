@@ -145,6 +145,7 @@ class SaleController extends Controller
         return new SaleResource($sale->load([
             'items' => fn ($query) => $query->orderBy('id'),
             'items.product',
+            'customer',
             'creator',
             'canceller',
         ]));
