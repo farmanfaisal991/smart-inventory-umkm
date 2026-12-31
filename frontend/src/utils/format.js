@@ -53,3 +53,10 @@ export function parseNumberInput(text) {
   const integer = groups.join("");
   return decimals ? `${integer}.${decimals}` : integer;
 }
+
+// Jumlah di kolom isian ditambah 1, mis. saat barang yang sama di-scan lagi.
+// "2,5" -> "3,5"; kosong atau bukan angka -> "1".
+export function incrementQuantity(text) {
+  const current = Number(parseNumberInput(text) || 0);
+  return formatQuantity(current + 1);
+}

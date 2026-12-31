@@ -2,25 +2,7 @@ import { useState } from "react";
 import SearchField from "../../components/ui/SearchField";
 import SelectField from "../../components/ui/SelectField";
 import TextField from "../../components/ui/TextField";
-
-const STOCK_STATUS_OPTIONS = [
-  { value: "", label: "Semua stok" },
-  { value: "available", label: "Aman" },
-  { value: "low", label: "Hampir habis" },
-  { value: "out", label: "Habis" },
-];
-
-// Label sama dengan MovementType di backend.
-const MOVEMENT_TYPE_OPTIONS = [
-  { value: "", label: "Semua jenis" },
-  { value: "initial", label: "Stok awal" },
-  { value: "in", label: "Stok masuk" },
-  { value: "out", label: "Stok keluar" },
-  { value: "purchase", label: "Pembelian" },
-  { value: "sale", label: "Penjualan" },
-  { value: "adjustment", label: "Penyesuaian" },
-  { value: "reversal", label: "Pembalikan" },
-];
+import { MOVEMENT_TYPE_OPTIONS, STOCK_STATUS_OPTIONS } from "./reportTypes";
 
 /**
  * Filter laporan: periode (laporan bertanggal), pencarian, dan filter khusus jenis laporan.

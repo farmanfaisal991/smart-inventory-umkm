@@ -24,6 +24,7 @@ class ProductIndexRequest extends FormRequest
     {
         return [
             'search' => ['nullable', 'string', 'max:100'],
+            'sku' => ['nullable', 'string', 'max:50'],
             'category_id' => ['nullable', 'integer', 'min:1'],
             'status' => ['nullable', Rule::in(['active', 'inactive', 'archived'])],
             'stock_status' => ['nullable', Rule::enum(StockStatus::class)],
@@ -36,6 +37,7 @@ class ProductIndexRequest extends FormRequest
     {
         return [
             'search' => 'kata kunci',
+            'sku' => 'SKU',
             'category_id' => 'kategori',
             'status' => 'status produk',
             'stock_status' => 'status stok',

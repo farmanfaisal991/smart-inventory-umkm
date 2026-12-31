@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Printer } from "lucide-react";
 import { useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
 import { fetchSale, saleDetailKey } from "../../api/sales";
@@ -208,14 +209,14 @@ function SaleActions({ sale, canCancel, onCancel }) {
 
   if (!canCancel) {
     return (
-      <p className="mb-4 text-sm text-stone-500">
+      <p className="w-full text-sm text-stone-500">
         Pembatalan penjualan hanya dapat dilakukan pemilik atau admin toko.
       </p>
     );
   }
 
   return (
-    <div className="mb-4 sm:w-40">
+    <div className="w-full sm:w-40">
       <Button variant="secondary" onClick={onCancel}>
         Batalkan
       </Button>
@@ -256,6 +257,13 @@ function SaleDetailPage() {
       state: { from: backTo, notice: message },
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // Halaman nota langsung membuka dialog cetak; tombol Kembali di sana membawa filter daftar.
+  function handlePrint() {
+    navigate(`/sales/${saleId}/print`, {
+      state: { autoPrint: true, detailState: { from: backTo } },
+    });
   }
 
   return (
@@ -303,11 +311,19 @@ function SaleDetailPage() {
             </p>
           </div>
 
-          <SaleActions
-            sale={sale}
-            canCancel={can("sales.cancel")}
-            onCancel={() => setCancelOpen(true)}
-          />
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            <div className="w-full sm:w-40">
+              <Button variant="secondary" onClick={handlePrint}>
+                <Printer size={16} aria-hidden="true" className="mr-2" />
+                Cetak nota
+              </Button>
+            </div>
+            <SaleActions
+              sale={sale}
+              canCancel={can("sales.cancel")}
+              onCancel={() => setCancelOpen(true)}
+            />
+          </div>
 
           <div className="grid gap-4 md:grid-cols-3">
             <SaleItems sale={sale} />

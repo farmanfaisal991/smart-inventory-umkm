@@ -1,26 +1,28 @@
+import { Boxes } from "lucide-react";
 import { NavLink } from "react-router";
 import { getVisibleSections } from "../../config/navigation";
 import useAuth from "../../hooks/useAuth";
 import LogoutButton from "./LogoutButton";
+import UserAvatar from "./UserAvatar";
 
 const SIDEBAR_CLASS = [
-  "fixed inset-y-0 left-0 hidden w-60 flex-col",
-  "border-r border-stone-200 bg-stone-100 lg:flex",
+  "fixed inset-y-0 left-0 z-30 hidden w-64 flex-col lg:flex",
+  "bg-linear-to-b from-navy-900 to-navy-950 text-slate-300",
 ].join(" ");
 
 function navLinkClass({ isActive }) {
   return [
-    "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors",
+    "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
     isActive
-      ? "bg-stone-200/70 font-medium text-stone-900"
-      : "text-stone-600 hover:bg-stone-200/40 hover:text-stone-900",
+      ? "bg-blue-600 font-medium text-white shadow-sm shadow-blue-950/50"
+      : "text-slate-300 hover:bg-white/5 hover:text-white",
   ].join(" ");
 }
 
 function profileLinkClass({ isActive }) {
   return [
-    "block rounded-md px-3 py-2 transition-colors",
-    isActive ? "bg-stone-200/70" : "hover:bg-stone-200/40",
+    "flex items-center gap-3 rounded-lg px-3 py-2 transition-colors",
+    isActive ? "bg-white/10" : "hover:bg-white/5",
   ].join(" ");
 }
 
@@ -30,17 +32,23 @@ function Sidebar() {
 
   return (
     <aside className={SIDEBAR_CLASS}>
-      <div className="flex items-center gap-3 px-6 pt-6 pb-5">
-        {business.logo_url && (
+      <div className="flex items-center gap-3 px-5 pt-6 pb-6">
+        {business.logo_url ? (
           <img
             src={business.logo_url}
             alt=""
-            className="size-9 shrink-0 rounded-md border border-stone-200 bg-white object-contain"
+            className="size-10 shrink-0 rounded-xl bg-white object-contain p-1"
           />
+        ) : (
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white">
+            <Boxes size={22} strokeWidth={1.75} aria-hidden="true" />
+          </span>
         )}
         <div className="min-w-0">
-          <p className="text-xs text-stone-500">Smart Inventory</p>
-          <p className="mt-1 truncate text-sm font-semibold text-stone-900">
+          <p className="text-sm font-bold tracking-wide text-white">
+            Smart Inventory
+          </p>
+          <p className="mt-0.5 truncate text-xs text-slate-400">
             {business.name}
           </p>
         </div>
@@ -53,11 +61,11 @@ function Sidebar() {
         {sections.map((section) => (
           <div key={section.id}>
             {section.title && (
-              <p className="px-3 pb-1 text-xs font-medium tracking-wide text-stone-500 uppercase">
+              <p className="px-3 pb-2 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
                 {section.title}
               </p>
             )}
-            <ul className="space-y-0.5">
+            <ul className="space-y-1">
               {section.items.map(({ to, label, icon: Icon }) => (
                 <li key={to}>
                   <NavLink to={to} end={to === "/"} className={navLinkClass}>
@@ -71,17 +79,20 @@ function Sidebar() {
         ))}
       </nav>
 
-      <div className="border-t border-stone-200 px-3 py-4">
+      <div className="border-t border-white/10 px-3 py-4">
         <NavLink to="/profile" className={profileLinkClass}>
-          <span className="block truncate text-sm font-medium text-stone-900">
-            {user.name}
-          </span>
-          <span className="mt-0.5 block text-xs text-stone-500">
-            {role.label} · Profil saya
+          <UserAvatar name={user.name} />
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-medium text-white">
+              {user.name}
+            </span>
+            <span className="block truncate text-xs text-slate-400">
+              {role.label} · Profil saya
+            </span>
           </span>
         </NavLink>
         <div className="mt-3 px-3">
-          <LogoutButton />
+          <LogoutButton variant="onDark" />
         </div>
       </div>
     </aside>

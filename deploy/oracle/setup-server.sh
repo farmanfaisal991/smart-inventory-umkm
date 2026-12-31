@@ -147,6 +147,8 @@ set_env APP_URL "https://$DOMAIN"
 set_env LOG_LEVEL warning
 set_env DB_PASSWORD "$DB_PASSWORD"
 set_env CORS_ALLOWED_ORIGINS "https://$DOMAIN"
+# Tautan di email lupa password membuka halaman frontend di domain yang sama.
+set_env FRONTEND_URL "https://$DOMAIN"
 
 composer install --no-dev --optimize-autoloader --no-interaction
 

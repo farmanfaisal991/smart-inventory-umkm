@@ -144,3 +144,18 @@ export function getVisibleSections(can, excludedItems = []) {
 
   return sections.filter((section) => section.items.length > 0);
 }
+
+// Menu yang paling cocok dengan alamat halaman, mis. /products/3/edit -> Produk.
+export function findNavItem(pathname) {
+  if (pathname === "/") {
+    return ITEMS.dashboard;
+  }
+
+  return Object.values(ITEMS)
+    .filter(
+      (item) =>
+        item.to !== "/" &&
+        (pathname === item.to || pathname.startsWith(`${item.to}/`)),
+    )
+    .sort((first, second) => second.to.length - first.to.length)[0];
+}

@@ -13,7 +13,11 @@ import TextField from "../../components/ui/TextField";
 import useAuth from "../../hooks/useAuth";
 import { getErrorMessage, getFieldErrors } from "../../utils/apiErrors";
 import { addDays, todayInTimeZone } from "../../utils/date";
-import { formatQuantity, parseNumberInput } from "../../utils/format";
+import {
+  formatQuantity,
+  incrementQuantity,
+  parseNumberInput,
+} from "../../utils/format";
 import { formatCents, lineTotalCents } from "../../utils/money";
 import { createUuid } from "../../utils/uuid";
 import { ProductSearch } from "../stock/ProductPicker";
@@ -197,22 +201,36 @@ function SaleForm({ onCancel, onSaved }) {
     setFieldErrors((current) => ({ ...current, [name]: undefined }));
   }
 
+  // Barang yang sudah ada di nota hanya bisa ditambahkan lagi lewat scan; jumlahnya ditambah 1.
   function handleAddItem(product) {
-    setForm((current) => ({
-      ...current,
-      items: [
-        ...current.items,
-        {
-          product,
-          quantity: "1",
-          // Harga awal = harga jual produk; boleh diubah (mis. diskon) tanpa mengubah
-          // harga di data produk.
-          unit_price: product.selling_price
-            ? formatQuantity(product.selling_price)
-            : "",
-        },
-      ],
-    }));
+    setForm((current) => {
+      if (current.items.some((item) => item.product.id === product.id)) {
+        return {
+          ...current,
+          items: current.items.map((item) =>
+            item.product.id === product.id
+              ? { ...item, quantity: incrementQuantity(item.quantity) }
+              : item,
+          ),
+        };
+      }
+
+      return {
+        ...current,
+        items: [
+          ...current.items,
+          {
+            product,
+            quantity: "1",
+            // Harga awal = harga jual produk; boleh diubah (mis. diskon) tanpa mengubah
+            // harga di data produk.
+            unit_price: product.selling_price
+              ? formatQuantity(product.selling_price)
+              : "",
+          },
+        ],
+      };
+    });
     setFieldErrors((current) => ({ ...current, items: undefined }));
   }
 
@@ -266,6 +284,7 @@ function SaleForm({ onCancel, onSaved }) {
             onSelect={handleAddItem}
             addedIds={addedIds}
             requireStock
+            repeatable
           />
         ) : (
           <p className="text-sm text-stone-500">

@@ -331,10 +331,16 @@ function OpnameForm({ opname = null, onCancel, onSaved }) {
   // Tombol dinonaktifkan selama menyimpan atau selama data produk sedang dimuat.
   const saving = saveMutation.isPending || refreshing || bulkLoading;
 
-  function handleAddItem(product) {
+  // Dari scan, fokus tetap di kotak pencarian agar bisa langsung scan barang berikutnya.
+  function handleAddItem(product, { scanned = false } = {}) {
     setNotice("");
-    setItems((current) => [...current, newItem(product)]);
-    setLastAddedId(product.id);
+    // Dua scan cepat untuk barang yang sama tidak membuat baris ganda.
+    setItems((current) =>
+      current.some((item) => item.product.id === product.id)
+        ? current
+        : [...current, newItem(product)],
+    );
+    setLastAddedId(scanned ? null : product.id);
     setFieldErrors((current) => ({ ...current, items: undefined }));
   }
 

@@ -169,6 +169,18 @@ class BusinessSettingsTest extends TestCase
         $this->assertSame('Toko Berkah Jaya', $this->business->refresh()->name);
     }
 
+    public function test_unknown_timezone_in_database_falls_back_to_wib(): void
+    {
+        // Nilai yang tidak dikenal PHP, mis. diubah manual lewat phpMyAdmin.
+        Business::query()->whereKey($this->business->id)->update(['timezone' => 'Medan']);
+
+        $this->request('GET', '/api/v1/business')
+            ->assertOk()
+            ->assertJsonPath('data.timezone', Business::DEFAULT_TIMEZONE);
+
+        $this->request('GET', '/api/v1/dashboard')->assertOk();
+    }
+
     private function request(string $method, string $uri, array $data = [], ?User $user = null): TestResponse
     {
         $this->forgetLogin();

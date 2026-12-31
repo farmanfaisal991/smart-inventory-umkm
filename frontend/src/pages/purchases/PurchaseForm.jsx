@@ -17,7 +17,11 @@ import TextField from "../../components/ui/TextField";
 import useAuth from "../../hooks/useAuth";
 import { getErrorMessage, getFieldErrors } from "../../utils/apiErrors";
 import { addDays, todayInTimeZone } from "../../utils/date";
-import { formatQuantity, parseNumberInput } from "../../utils/format";
+import {
+  formatQuantity,
+  incrementQuantity,
+  parseNumberInput,
+} from "../../utils/format";
 import { formatCents, lineTotalCents } from "../../utils/money";
 import { createUuid } from "../../utils/uuid";
 import { ProductSearch } from "../stock/ProductPicker";
@@ -269,22 +273,38 @@ function PurchaseForm({ purchase = null, onCancel, onSaved }) {
     setFieldErrors((current) => ({ ...current, [name]: undefined }));
   }
 
-  function handleAddItem(product) {
-    setForm((current) => ({
-      ...current,
-      items: [
-        ...current.items,
-        {
-          product,
-          quantity: "",
-          // Harga awal = harga beli produk saat ini; bisa diubah sesuai nota.
-          unit_price: product.purchase_price
-            ? formatQuantity(product.purchase_price)
-            : "",
-        },
-      ],
-    }));
-    setLastAddedId(product.id);
+  // Dipilih dari daftar: jumlah dikosongkan dan kolomnya langsung difokuskan.
+  // Dari scan: jumlah 1 dan fokus tetap di kotak pencarian agar bisa scan barang berikutnya;
+  // barang yang di-scan lagi jumlahnya ditambah 1.
+  function handleAddItem(product, { scanned = false } = {}) {
+    setForm((current) => {
+      if (current.items.some((item) => item.product.id === product.id)) {
+        return {
+          ...current,
+          items: current.items.map((item) =>
+            item.product.id === product.id
+              ? { ...item, quantity: incrementQuantity(item.quantity) }
+              : item,
+          ),
+        };
+      }
+
+      return {
+        ...current,
+        items: [
+          ...current.items,
+          {
+            product,
+            quantity: scanned ? "1" : "",
+            // Harga awal = harga beli produk saat ini; bisa diubah sesuai nota.
+            unit_price: product.purchase_price
+              ? formatQuantity(product.purchase_price)
+              : "",
+          },
+        ],
+      };
+    });
+    setLastAddedId(scanned ? null : product.id);
     setFieldErrors((current) => ({ ...current, items: undefined }));
   }
 
@@ -420,7 +440,11 @@ function PurchaseForm({ purchase = null, onCancel, onSaved }) {
         <h2 className={SECTION_TITLE_CLASS}>Tambah barang</h2>
 
         {form.items.length < MAX_ITEMS ? (
-          <ProductSearch onSelect={handleAddItem} addedIds={addedIds} />
+          <ProductSearch
+            onSelect={handleAddItem}
+            addedIds={addedIds}
+            repeatable
+          />
         ) : (
           <p className="text-sm text-stone-500">
             Satu pembelian berisi paling banyak 100 barang.

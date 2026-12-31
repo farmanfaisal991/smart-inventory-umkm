@@ -1,9 +1,12 @@
 import { Link } from "react-router";
 
 const VARIANTS = {
-  primary: "bg-stone-900 text-stone-50 hover:bg-stone-700",
-  secondary: "border border-stone-300 text-stone-800 hover:bg-stone-200/70",
-  danger: "bg-red-700 text-stone-50 hover:bg-red-800",
+  primary: "bg-blue-600 text-white shadow-sm hover:bg-blue-700",
+  secondary:
+    "border border-stone-300 bg-white text-stone-700 shadow-xs hover:bg-stone-50",
+  danger: "bg-red-600 text-white shadow-sm hover:bg-red-700",
+  // Untuk latar gelap, mis. tombol Keluar di sidebar.
+  onDark: "border border-white/15 bg-white/5 text-slate-200 hover:bg-white/10",
 };
 
 function Button({
@@ -18,10 +21,10 @@ function Button({
   ...props
 }) {
   const buttonClass = [
-    "inline-flex w-full items-center justify-center rounded-md",
+    "inline-flex w-full items-center justify-center rounded-lg",
     "px-4 py-2.5 text-sm font-medium transition-colors",
     "focus-visible:outline-2 focus-visible:outline-offset-2",
-    "focus-visible:outline-stone-900",
+    "focus-visible:outline-blue-600",
     "disabled:cursor-not-allowed disabled:opacity-50",
     VARIANTS[variant],
     className,

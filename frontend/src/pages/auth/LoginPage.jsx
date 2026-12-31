@@ -32,6 +32,8 @@ function LoginPage() {
   const [fieldErrors, setFieldErrors] = useState({});
   const [errorMessage, setErrorMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  // Pesan dari halaman lain, mis. setelah password baru disimpan.
+  const notice = location.state?.notice;
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -67,6 +69,7 @@ function LoginPage() {
   return (
     <AuthLayout title="Masuk" subtitle="Kelola stok toko Anda dengan mudah">
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        {!errorMessage && <Alert type="success">{notice}</Alert>}
         <Alert type="error">{errorMessage}</Alert>
 
         <TextField
@@ -87,6 +90,12 @@ function LoginPage() {
           onChange={handleChange}
           error={fieldErrors.password}
         />
+
+        <div className="flex justify-end">
+          <TextLink to="/forgot-password" className="text-sm">
+            Lupa password?
+          </TextLink>
+        </div>
 
         <Button type="submit" loading={loading}>
           Masuk

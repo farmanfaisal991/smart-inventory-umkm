@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { formatQuantity } from "../../utils/format";
 
-const IN_BAR_CLASS = "bg-emerald-600";
-const OUT_BAR_CLASS = "bg-red-500";
+const IN_BAR_CLASS = "bg-blue-500";
+const OUT_BAR_CLASS = "bg-orange-400";
 
 const shortDate = new Intl.DateTimeFormat("id-ID", {
   day: "numeric",
@@ -72,9 +72,12 @@ function MovementChart({ movements, className = "" }) {
   return (
     <section className={className}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 className="text-sm text-stone-500">
-          Barang masuk & keluar, 30 hari
-        </h2>
+        <div>
+          <h2 className="text-base font-semibold text-stone-900">
+            Tren barang masuk & keluar
+          </h2>
+          <p className="text-xs text-stone-500">30 hari terakhir</p>
+        </div>
         <div className="flex gap-3 text-xs text-stone-500">
           <Legend colorClass={IN_BAR_CLASS}>Masuk</Legend>
           <Legend colorClass={OUT_BAR_CLASS}>Keluar</Legend>
@@ -95,7 +98,7 @@ function MovementChart({ movements, className = "" }) {
             {formatQuantity(selected.out)}
           </p>
 
-          <div className="relative mt-3 h-40">
+          <div className="relative mt-3 h-44">
             <div
               role="group"
               aria-label="Barang masuk dan keluar per hari"
@@ -114,7 +117,7 @@ function MovementChart({ movements, className = "" }) {
                     onClick={() => setSelectedIndex(index)}
                     onMouseEnter={() => setSelectedIndex(index)}
                     onKeyDown={handleKeyDown}
-                    className={`flex min-w-0 flex-1 flex-col px-px ${isSelected ? "bg-stone-200/70" : ""}`}
+                    className={`flex min-w-0 flex-1 flex-col rounded-sm px-px ${isSelected ? "bg-blue-50" : ""}`}
                   >
                     <span className="flex flex-1 items-end">
                       <span

@@ -30,7 +30,7 @@ class DemoSeeder extends Seeder
                 'name' => 'Toko Sembako Berkah',
                 'phone' => '081200000001',
                 'email' => 'halo@berkah.test',
-                'address' => 'Jl. Pasar Baru No. 12, Bandung',
+                'address' => 'Jl. Pasar Baru No. 12, Medan',
             ],
             'members' => [
                 ['Farman Faisal', 'owner@berkah.test', BusinessRole::Owner],

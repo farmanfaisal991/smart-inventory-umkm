@@ -1,6 +1,10 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { fetchProducts, productListKey } from "../../api/products";
+import {
+  fetchProducts,
+  findActiveProductBySku,
+  productListKey,
+} from "../../api/products";
 import ErrorState from "../../components/ui/ErrorState";
 import LoadingState from "../../components/ui/LoadingState";
 import SearchField from "../../components/ui/SearchField";
@@ -65,12 +69,17 @@ function unavailableLabel(product, addedIds, requireStock) {
 // Kotak pencarian dan daftar produk aktif (produk nonaktif dan arsip tidak ditampilkan).
 // Dipakai juga di form pembelian dan penjualan: produk di addedIds sudah ada di daftar
 // barang; requireStock membuat produk berstok 0 tidak bisa dipilih (penjualan).
+// Scan barcode: scanner mengetik kode lalu Enter. SKU yang sama persis langsung dipilih
+// lewat onSelect(product, { scanned: true }); repeatable membuat produk yang sudah ada di
+// daftar boleh di-scan lagi (form menambah jumlahnya).
 export function ProductSearch({
   onSelect,
   addedIds = [],
   requireStock = false,
+  repeatable = false,
 }) {
   const [search, setSearch] = useState("");
+  const [scanMessage, setScanMessage] = useState("");
   const params = { status: "active", per_page: RESULT_LIMIT };
 
   if (search) {
@@ -86,14 +95,65 @@ export function ProductSearch({
   const products = productsQuery.data?.data ?? [];
   const total = productsQuery.data?.meta.total ?? 0;
 
+  function handleSearch(value) {
+    setSearch(value);
+    setScanMessage("");
+  }
+
+  // Tanpa SKU yang sama persis, Enter berarti "cari sekarang" seperti kotak pencarian biasa.
+  async function handleEnter(query, clearText) {
+    setScanMessage("");
+
+    if (!query) {
+      setSearch("");
+      return;
+    }
+
+    let product = null;
+
+    try {
+      product = await findActiveProductBySku(query);
+    } catch {
+      product = null;
+    }
+
+    if (!product) {
+      setSearch(query);
+      return;
+    }
+
+    clearText();
+    setSearch("");
+
+    const unavailable = unavailableLabel(
+      product,
+      repeatable ? [] : addedIds,
+      requireStock,
+    );
+
+    if (unavailable) {
+      setScanMessage(`${product.name}: ${unavailable.toLowerCase()}.`);
+      return;
+    }
+
+    onSelect(product, { scanned: true });
+  }
+
   return (
     <div className="space-y-3">
       <SearchField
         value={search}
-        onSearch={setSearch}
-        placeholder="Cari nama atau SKU"
+        onSearch={handleSearch}
+        onEnter={handleEnter}
+        placeholder="Cari nama atau SKU, atau scan barcode"
         label="Cari produk"
       />
+
+      {scanMessage && (
+        <p role="status" className="text-sm text-amber-700">
+          {scanMessage}
+        </p>
+      )}
 
       {productsQuery.isPending && <LoadingState label="Memuat produk..." />}
 

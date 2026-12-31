@@ -11,6 +11,11 @@
     RewriteRule . /index.html [L]
 </IfModule>
 
+# Tipe file manifest PWA; sebagian Apache lama belum mengenalnya.
+<IfModule mod_mime.c>
+    AddType application/manifest+json .webmanifest
+</IfModule>
+
 # index.html selalu diambil ulang agar versi terbaru langsung dipakai setelah deploy;
 # file di assets/ bernama unik (hash) sehingga aman di-cache lama.
 <IfModule mod_headers.c>

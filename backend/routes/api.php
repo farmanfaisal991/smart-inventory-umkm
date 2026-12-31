@@ -7,8 +7,10 @@ use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\MemberController;
+use App\Http\Controllers\Api\V1\PasswordResetController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\ProductImageController;
+use App\Http\Controllers\Api\V1\ProductImportController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\PurchaseOrderController;
 use App\Http\Controllers\Api\V1\ReportController;
@@ -34,6 +36,12 @@ Route::prefix('v1')->group(function () {
     Route::get('/health', HealthController::class);
     Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:register');
     Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
+
+    // Dibatasi per IP agar tidak dipakai mengirim email massal atau menebak token.
+    Route::middleware('throttle:password-reset')->group(function () {
+        Route::post('/auth/forgot-password', [PasswordResetController::class, 'forgot']);
+        Route::post('/auth/reset-password', [PasswordResetController::class, 'reset']);
+    });
 
     Route::middleware('auth:sanctum')->group(function () {
         // Tidak memerlukan keanggotaan aktif agar token tetap dapat dicabut.
@@ -66,6 +74,7 @@ Route::prefix('v1')->group(function () {
 
             Route::middleware('can:products.manage')->group(function () {
                 Route::post('/products', [ProductController::class, 'store']);
+                Route::post('/products/import', ProductImportController::class);
                 Route::put('/products/{product}', [ProductController::class, 'update']);
                 Route::post('/products/{product}/image', [ProductImageController::class, 'store']);
                 Route::delete('/products/{product}/image', [ProductImageController::class, 'destroy']);

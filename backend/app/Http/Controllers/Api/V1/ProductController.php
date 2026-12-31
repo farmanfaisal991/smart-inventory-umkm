@@ -17,6 +17,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -31,8 +32,9 @@ class ProductController extends Controller
     /**
      * GET /api/v1/products
      *
-     * Filter: search (nama/SKU), category_id, status (active|inactive|archived),
-     * stock_status (available|low|out). Urutan: sort=kolom atau sort=-kolom (menurun).
+     * Filter: search (nama/SKU), sku (sama persis, untuk scan barcode), category_id,
+     * status (active|inactive|archived), stock_status (available|low|out).
+     * Urutan: sort=kolom atau sort=-kolom (menurun).
      */
     public function index(ProductIndexRequest $request): AnonymousResourceCollection
     {
@@ -41,6 +43,10 @@ class ProductController extends Controller
 
         if ($filters->filled('search')) {
             $query->search($filters->input('search'));
+        }
+
+        if ($filters->filled('sku')) {
+            $query->where('sku', Str::upper(trim($filters->input('sku'))));
         }
 
         if ($filters->filled('category_id')) {

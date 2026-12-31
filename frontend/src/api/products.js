@@ -29,9 +29,29 @@ export async function fetchProduct(id, signal) {
   return response.data.data;
 }
 
+// Produk aktif dengan SKU yang sama persis (hasil scan barcode); null jika tidak ada.
+export async function findActiveProductBySku(sku) {
+  const response = await apiClient.get("/products", {
+    params: { status: "active", sku, per_page: 1 },
+  });
+  return response.data.data[0] ?? null;
+}
+
 // Hasil berupa { message, data } dengan data = produk yang baru dibuat.
 export async function createProduct(payload) {
   const response = await apiClient.post("/products", payload);
+  return response.data;
+}
+
+// Hasil berupa { message, data: { imported, categories_created } }. Jika ada baris yang salah
+// (422), daftar kesalahannya ada di errors.file dan tidak ada produk yang disimpan.
+export async function importProducts(file) {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await apiClient.post("/products/import", formData, {
+    timeout: 60000,
+  });
   return response.data;
 }
 

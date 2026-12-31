@@ -69,6 +69,31 @@ class ProductListTest extends TestCase
             ->assertJsonPath('data.0.name', 'Gula Pasir');
     }
 
+    public function test_sku_filter_matches_the_whole_code_only(): void
+    {
+        Product::factory()->for($this->business)->create(['name' => 'Teh Botol', 'sku' => '8990000000017']);
+        Product::factory()->for($this->business)->create(['name' => 'Beras 5 kg', 'sku' => 'BRS-5']);
+        Product::factory()->for($this->business)->create(['name' => 'Beras 50 kg', 'sku' => 'BRS-50']);
+        Product::factory()->create(['name' => 'Milik Toko Lain', 'sku' => 'BRS-5']);
+        $token = $this->tokenFor($this->owner);
+
+        // Huruf kecil dan spasi dari hasil scan tetap cocok karena SKU disimpan dalam huruf besar.
+        $this->withToken($token)
+            ->getJson('/api/v1/products?sku='.urlencode(' brs-5 '))
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.name', 'Beras 5 kg');
+
+        $this->withToken($token)
+            ->getJson('/api/v1/products?sku=8990000000017')
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.name', 'Teh Botol');
+
+        $this->withToken($token)
+            ->getJson('/api/v1/products?sku=BRS')
+            ->assertJsonCount(0, 'data');
+    }
+
     public function test_search_treats_like_wildcards_as_plain_characters(): void
     {
         Product::factory()->for($this->business)->create(['name' => 'Voucher Diskon 50%', 'sku' => 'VCR-50']);

@@ -1,17 +1,36 @@
 import { useQuery } from "@tanstack/react-query";
+import {
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  Boxes,
+  CalendarDays,
+  CircleSlash,
+  Package,
+  ReceiptText,
+  TriangleAlert,
+  Wallet,
+} from "lucide-react";
 import { DASHBOARD_QUERY_KEY, fetchDashboard } from "../../api/dashboard";
 import ErrorState from "../../components/ui/ErrorState";
 import LoadingState from "../../components/ui/LoadingState";
 import PageHeader from "../../components/ui/PageHeader";
 import useAuth from "../../hooks/useAuth";
+import { formatDate } from "../../utils/date";
 import { formatCurrency, formatQuantity } from "../../utils/format";
 import MovementChart from "./MovementChart";
 import PurchaseSummary from "./PurchaseSummary";
+import QuickActions from "./QuickActions";
 import RecentActivity from "./RecentActivity";
 import RestockList from "./RestockList";
 import StatCard from "./StatCard";
+import StockAlerts from "./StockAlerts";
+import StockStatusChart from "./StockStatusChart";
 
-const PANEL_CLASS = "rounded-lg border border-stone-200 p-4";
+const PANEL_CLASS =
+  "rounded-2xl border border-stone-200/80 bg-white p-5 shadow-sm";
+// Kolom samping selebar tetap agar panel di dalamnya tidak terpotong di layar 1024–1366 px.
+const COLUMNS_CLASS =
+  "lg:grid-cols-[minmax(0,1fr)_16rem] xl:grid-cols-[minmax(0,1fr)_17rem]";
 const UNIT_PREVIEW_LIMIT = 3;
 
 // Spasi biasa agar "Rp" boleh turun baris di kartu yang sempit.
@@ -47,6 +66,8 @@ function buildCards(data, canViewAllSales) {
       value: formatQuantity(stock.product_count),
       caption: "Produk aktif",
       to: "/products?status=active",
+      icon: Package,
+      color: "blue",
     },
     {
       key: "quantity",
@@ -62,12 +83,16 @@ function buildCards(data, canViewAllSales) {
           )}
         </>
       ),
+      icon: Boxes,
+      color: "emerald",
     },
     stock.inventory_value !== undefined && {
       key: "value",
       label: "Nilai persediaan",
       value: cardCurrency(stock.inventory_value),
       caption: "Estimasi dari harga beli",
+      icon: Wallet,
+      color: "violet",
     },
     {
       key: "sales",
@@ -75,6 +100,8 @@ function buildCards(data, canViewAllSales) {
       value: cardCurrency(sales.total_amount),
       caption: `${formatQuantity(sales.count)} nota`,
       to: `/sales?date_from=${today}&date_to=${today}&status=completed`,
+      icon: ReceiptText,
+      color: "sky",
     },
     {
       key: "low-stock",
@@ -83,6 +110,8 @@ function buildCards(data, canViewAllSales) {
       caption: "Sisa ≤ stok minimum",
       tone: stock.low_stock_count > 0 ? "warning" : "neutral",
       to: productsWithStatus("low"),
+      icon: TriangleAlert,
+      color: "amber",
     },
     {
       key: "out-of-stock",
@@ -91,18 +120,24 @@ function buildCards(data, canViewAllSales) {
       caption: "Stok 0",
       tone: stock.out_of_stock_count > 0 ? "danger" : "neutral",
       to: productsWithStatus("out"),
+      icon: CircleSlash,
+      color: "rose",
     },
     movements && {
       key: "stock-in",
       label: "Barang masuk",
       value: formatQuantity(movements.in.quantity),
       caption: `${formatQuantity(movements.in.count)} transaksi · 30 hari`,
+      icon: ArrowDownToLine,
+      color: "teal",
     },
     movements && {
       key: "stock-out",
       label: "Barang keluar",
       value: formatQuantity(movements.out.quantity),
       caption: `${formatQuantity(movements.out.count)} transaksi · 30 hari`,
+      icon: ArrowUpFromLine,
+      color: "orange",
     },
   ].filter(Boolean);
 }
@@ -112,6 +147,15 @@ function cardSpan(index, count) {
   return index === count - 1 && count % 2 === 1
     ? "col-span-2 lg:col-span-1"
     : "";
+}
+
+function TodayChip({ date }) {
+  return (
+    <span className="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 shadow-xs">
+      <CalendarDays size={16} aria-hidden="true" className="text-stone-400" />
+      {formatDate(date)}
+    </span>
+  );
 }
 
 /**
@@ -134,12 +178,15 @@ function DashboardPage() {
   // 5 kartu (staff) muat satu baris di desktop; selain itu 4 kartu per baris.
   const desktopColumns =
     cards.length === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4";
+  // Tanpa grafik pergerakan, donat memakai seluruh lebar kolom utama.
+  const statusSpan = data?.movements ? "xl:col-span-4" : "xl:col-span-9";
 
   return (
     <>
       <PageHeader
         title={`Halo, ${user.name}`}
         description={`Masuk sebagai ${role.label} di ${business.name}.`}
+        actions={data && <TodayChip date={data.today} />}
       />
 
       {canView && dashboardQuery.isPending && (
@@ -156,7 +203,7 @@ function DashboardPage() {
 
       {dashboardQuery.isSuccess && (
         <>
-          <div className={`grid grid-cols-2 gap-3 ${desktopColumns}`}>
+          <div className={`grid grid-cols-2 gap-3 sm:gap-4 ${desktopColumns}`}>
             {cards.map(({ key, ...card }, index) => (
               <StatCard
                 key={key}
@@ -166,9 +213,21 @@ function DashboardPage() {
             ))}
           </div>
 
-          <div className="mt-4 grid gap-4 lg:grid-cols-3">
-            {/* Di HP daftar perlu diisi ulang tampil lebih dulu; di desktop menjadi kolom kanan. */}
-            <div className="space-y-4 lg:order-last">
+          {/* Desktop: kolom utama (grafik, daftar) dan kolom samping. Di HP kolom samping turun ke bawah. */}
+          <div className={`mt-4 grid gap-4 ${COLUMNS_CLASS}`}>
+            <div className="min-w-0 space-y-4">
+              <div className="grid gap-4 xl:grid-cols-9">
+                {data.movements && (
+                  <MovementChart
+                    className={`${PANEL_CLASS} xl:col-span-5`}
+                    movements={data.movements}
+                  />
+                )}
+                <StockStatusChart
+                  className={`${PANEL_CLASS} ${statusSpan}`}
+                  stock={data.stock}
+                />
+              </div>
               <RestockList
                 className={PANEL_CLASS}
                 products={data.restock_products}
@@ -176,25 +235,21 @@ function DashboardPage() {
                   data.stock.low_stock_count + data.stock.out_of_stock_count
                 }
               />
-              {data.purchases && (
-                <PurchaseSummary
-                  className={PANEL_CLASS}
-                  purchases={data.purchases}
-                />
-              )}
-            </div>
-
-            <div className="space-y-4 lg:col-span-2">
-              {data.movements && (
-                <MovementChart
-                  className={PANEL_CLASS}
-                  movements={data.movements}
-                />
-              )}
               {can("stock.record") && (
                 <RecentActivity
                   className={PANEL_CLASS}
                   showCreator={can("stock.history.view_all")}
+                />
+              )}
+            </div>
+
+            <div className="space-y-4">
+              <StockAlerts className={PANEL_CLASS} stock={data.stock} />
+              <QuickActions className={PANEL_CLASS} />
+              {data.purchases && (
+                <PurchaseSummary
+                  className={PANEL_CLASS}
+                  purchases={data.purchases}
                 />
               )}
             </div>

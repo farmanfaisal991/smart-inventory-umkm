@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Support\CurrentBusiness;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -38,6 +39,16 @@ class AppServiceProvider extends ServiceProvider
 
         // Mitigasi pendaftaran massal: 10 per menit per IP.
         RateLimiter::for('register', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+
+        // Lupa password dan atur ulang password: 5 per menit per IP.
+        RateLimiter::for('password-reset', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
+
+        // Tautan di email lupa password membuka halaman frontend, bukan route Laravel.
+        ResetPassword::createUrlUsing(fn (User $user, string $token) => config('app.frontend_url')
+            .'/reset-password?'.http_build_query([
+                'token' => $token,
+                'email' => $user->getEmailForPasswordReset(),
+            ]));
 
         // Otorisasi berbasis role (config/permissions.php).
         // Ability di luar daftar izin role diteruskan ke policy (return null).

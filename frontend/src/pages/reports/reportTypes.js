@@ -63,6 +63,62 @@ export const REPORT_TYPES = [
 // Tipe kolom yang berisi angka; rata kanan di tabel.
 export const NUMERIC_TYPES = ["number", "quantity", "signed", "money"];
 
+export const STOCK_STATUS_OPTIONS = [
+  { value: "", label: "Semua stok" },
+  { value: "available", label: "Aman" },
+  { value: "low", label: "Hampir habis" },
+  { value: "out", label: "Habis" },
+];
+
+// Label sama dengan MovementType di backend.
+export const MOVEMENT_TYPE_OPTIONS = [
+  { value: "", label: "Semua jenis" },
+  { value: "initial", label: "Stok awal" },
+  { value: "in", label: "Stok masuk" },
+  { value: "out", label: "Stok keluar" },
+  { value: "purchase", label: "Pembelian" },
+  { value: "sale", label: "Penjualan" },
+  { value: "adjustment", label: "Penyesuaian" },
+  { value: "reversal", label: "Pembalikan" },
+];
+
+// Filter tambahan di query string halaman laporan (selain periode dan halaman).
+export const FILTER_KEYS = ["search", "category_id", "stock_status", "type"];
+
+// Nilai filter dari alamat halaman. Tanpa periode: awal bulan ini sampai hari ini
+// (sama dengan bawaan backend). Dipakai halaman Laporan dan halaman cetaknya.
+export function readReportFilters(searchParams, today) {
+  return {
+    ...Object.fromEntries(
+      FILTER_KEYS.map((key) => [key, searchParams.get(key) ?? ""]),
+    ),
+    date_from: searchParams.get("date_from") || `${today.slice(0, 8)}01`,
+    date_to: searchParams.get("date_to") || today,
+  };
+}
+
+// Parameter API: filter yang dipakai laporan ini, periode (laporan bertanggal), dan halaman.
+export function buildReportParams(report, filters, page = 1) {
+  const params = {};
+
+  report.filters.forEach((key) => {
+    if (filters[key]) {
+      params[key] = filters[key];
+    }
+  });
+
+  if (report.dated) {
+    params.date_from = filters.date_from;
+    params.date_to = filters.date_to;
+  }
+
+  if (page > 1) {
+    params.page = page;
+  }
+
+  return params;
+}
+
 // Nilai sel atau ringkasan menurut tipe kolom dari API.
 export function formatReportValue(value, type) {
   if (value === null || value === undefined || value === "") {

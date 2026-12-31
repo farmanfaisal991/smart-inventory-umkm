@@ -144,12 +144,16 @@ function ProductsPage() {
 
       {/* Hanya owner dan admin (izin products.manage) */}
       {canManage && (
-        <div className="mb-4 sm:w-48">
+        <div className="mb-4 grid grid-cols-2 gap-2 sm:flex">
           <Button
             to="/products/new"
             state={{ from: `${location.pathname}${location.search}` }}
+            className="sm:w-48"
           >
             Tambah produk
+          </Button>
+          <Button variant="secondary" to="/products/import" className="sm:w-40">
+            Impor CSV
           </Button>
         </div>
       )}

@@ -2,7 +2,8 @@ import { useState } from "react";
 import useAuth from "../../hooks/useAuth";
 import Button from "../ui/Button";
 
-function LogoutButton() {
+// variant: gaya tombol, mis. "onDark" untuk sidebar yang berlatar gelap.
+function LogoutButton({ variant = "secondary" }) {
   const { logout } = useAuth();
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -12,7 +13,7 @@ function LogoutButton() {
   }
 
   return (
-    <Button variant="secondary" loading={loggingOut} onClick={handleLogout}>
+    <Button variant={variant} loading={loggingOut} onClick={handleLogout}>
       Keluar
     </Button>
   );

@@ -126,7 +126,13 @@ class TenantIsolationTest extends TestCase
      */
     public function test_every_api_route_is_protected(): void
     {
-        $publicRoutes = ['api/v1/health', 'api/v1/auth/register', 'api/v1/auth/login'];
+        $publicRoutes = [
+            'api/v1/health',
+            'api/v1/auth/register',
+            'api/v1/auth/login',
+            'api/v1/auth/forgot-password',
+            'api/v1/auth/reset-password',
+        ];
         $tokenOnlyRoutes = ['api/v1/auth/logout'];
 
         foreach (Route::getRoutes() as $route) {

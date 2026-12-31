@@ -15,8 +15,17 @@ const INPUT_CLASS = [
  * Pembelian, dan pemilih produk stok.
  * value: kata pencarian yang sedang berlaku (dari URL).
  * onSearch dipanggil setelah pengguna berhenti mengetik, bukan di setiap huruf.
+ * Enter langsung menjalankan pencarian. onEnter (opsional) menggantikan perilaku itu dan
+ * menerima (teks, clear), mis. untuk scan barcode; clear() mengosongkan kotak.
  */
-function SearchField({ value, onSearch, placeholder, label, className = "" }) {
+function SearchField({
+  value,
+  onSearch,
+  onEnter,
+  placeholder,
+  label,
+  className = "",
+}) {
   // Teks di kotak; selama jeda mengetik bisa berbeda dari value.
   const [text, setText] = useState(value);
   const [lastValue, setLastValue] = useState(value);
@@ -54,6 +63,25 @@ function SearchField({ value, onSearch, placeholder, label, className = "" }) {
     }, SEARCH_DELAY_MS);
   }
 
+  function handleKeyDown(event) {
+    // isComposing: Enter untuk memilih kata pada keyboard IME, bukan untuk mencari.
+    if (event.key !== "Enter" || event.nativeEvent.isComposing) {
+      return;
+    }
+
+    // Mencegah form ikut terkirim dan pencarian tertunda berjalan setelahnya.
+    event.preventDefault();
+    clearTimeout(timer.current);
+
+    const query = text.trim();
+
+    if (onEnter) {
+      onEnter(query, () => setText(""));
+    } else {
+      latestOnSearch.current(query);
+    }
+  }
+
   return (
     <div className={`relative ${className}`}>
       <Search
@@ -65,6 +93,7 @@ function SearchField({ value, onSearch, placeholder, label, className = "" }) {
         type="search"
         value={text}
         onChange={handleChange}
+        onKeyDown={handleKeyDown}
         placeholder={placeholder}
         aria-label={label}
         autoComplete="off"

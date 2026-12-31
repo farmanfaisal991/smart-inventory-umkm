@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Download } from "lucide-react";
+import { Download, Printer } from "lucide-react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { CATEGORIES_QUERY_KEY, fetchCategories } from "../../api/categories";
 import { downloadReport, fetchReport, reportKey } from "../../api/reports";
@@ -18,9 +18,13 @@ import { saveFile } from "../../utils/download";
 import ReportFilters from "./ReportFilters";
 import ReportSummary from "./ReportSummary";
 import ReportTable from "./ReportTable";
-import { REPORT_TYPES } from "./reportTypes";
+import {
+  buildReportParams,
+  FILTER_KEYS,
+  readReportFilters,
+  REPORT_TYPES,
+} from "./reportTypes";
 
-const FILTER_KEYS = ["search", "category_id", "stock_status", "type"];
 // Periode dibawa saat berpindah jenis laporan agar mudah dibandingkan.
 const PERIOD_KEYS = ["date_from", "date_to"];
 
@@ -31,28 +35,6 @@ function tabClass(isActive) {
       ? "bg-stone-900 font-medium text-stone-50"
       : "border border-stone-300 text-stone-700 hover:bg-stone-200/70",
   ].join(" ");
-}
-
-// Parameter API: filter yang dipakai laporan ini, periode (laporan bertanggal), dan halaman.
-function buildParams(report, filters, page) {
-  const params = {};
-
-  report.filters.forEach((key) => {
-    if (filters[key]) {
-      params[key] = filters[key];
-    }
-  });
-
-  if (report.dated) {
-    params.date_from = filters.date_from;
-    params.date_to = filters.date_to;
-  }
-
-  if (page > 1) {
-    params.page = page;
-  }
-
-  return params;
 }
 
 function emptyMessage(meta, hasFilter) {
@@ -81,20 +63,11 @@ function ReportsPage() {
   );
   const report = reports.find((item) => item.type === type);
   const today = todayInTimeZone(business.timezone);
-  const monthStart = `${today.slice(0, 8)}01`;
-
-  // Tanpa periode di alamat: awal bulan ini sampai hari ini (sama dengan bawaan backend).
-  const filters = {
-    ...Object.fromEntries(
-      FILTER_KEYS.map((key) => [key, searchParams.get(key) ?? ""]),
-    ),
-    date_from: searchParams.get("date_from") || monthStart,
-    date_to: searchParams.get("date_to") || today,
-  };
+  const filters = readReportFilters(searchParams, today);
   const page = Number(searchParams.get("page")) || 1;
-  const params = report ? buildParams(report, filters, page) : {};
-  // Ekspor berisi semua baris sesuai filter, tanpa nomor halaman.
-  const exportParams = report ? buildParams(report, filters, 1) : {};
+  const params = report ? buildReportParams(report, filters, page) : {};
+  // Ekspor dan cetak berisi semua baris sesuai filter, tanpa nomor halaman.
+  const exportParams = report ? buildReportParams(report, filters) : {};
   const rangeError =
     report?.dated && filters.date_to < filters.date_from
       ? "Tanggal akhir tidak boleh sebelum tanggal awal."
@@ -216,9 +189,24 @@ function ReportsPage() {
                 {report.description}
               </p>
             </div>
-            <div className="shrink-0 sm:w-40">
+            <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex">
               <Button
                 variant="secondary"
+                className="sm:w-32"
+                disabled={Boolean(rangeError) || !reportQuery.isSuccess}
+                onClick={() =>
+                  navigate(
+                    `/reports/${type}/print?${new URLSearchParams(exportParams)}`,
+                    { state: { autoPrint: true } },
+                  )
+                }
+              >
+                <Printer size={16} aria-hidden="true" className="mr-2" />
+                Cetak
+              </Button>
+              <Button
+                variant="secondary"
+                className="sm:w-40"
                 loading={exportMutation.isPending}
                 disabled={Boolean(rangeError) || !reportQuery.isSuccess}
                 onClick={() => exportMutation.mutate()}

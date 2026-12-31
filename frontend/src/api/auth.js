@@ -30,3 +30,16 @@ export async function changePassword(payload) {
   const response = await apiClient.put("/auth/password", payload);
   return response.data;
 }
+
+// Respons: { message }. Jawabannya sama walaupun email tidak terdaftar.
+export async function forgotPassword(email) {
+  const response = await apiClient.post("/auth/forgot-password", { email });
+  return response.data;
+}
+
+// payload: { token, email, password, password_confirmation }. Respons: { message }.
+// Semua sesi login akun tersebut ditutup setelah password diganti.
+export async function resetPassword(payload) {
+  const response = await apiClient.post("/auth/reset-password", payload);
+  return response.data;
+}

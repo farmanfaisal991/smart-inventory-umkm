@@ -61,7 +61,7 @@ function RecentActivity({ showCreator, className = "" }) {
   return (
     <section className={className}>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-sm text-stone-500">
+        <h2 className="text-base font-semibold text-stone-900">
           {showCreator ? "Aktivitas terbaru" : "Aktivitas saya"}
         </h2>
         {movements.length > 0 && (

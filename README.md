@@ -4,13 +4,16 @@ Aplikasi web manajemen stok multi-tenant untuk UMKM. Setiap toko memiliki data, 
 
 ## Fitur
 
-- Registrasi toko, login, profil, ganti password; peran Pemilik, Admin, dan Staf.
+- Registrasi toko, login, profil, ganti password, lupa password lewat email; peran Pemilik, Admin, dan Staf.
 - Beranda: ringkasan stok, nilai persediaan, penjualan hari ini, grafik barang masuk/keluar 30 hari, produk perlu diisi ulang, aktivitas terbaru.
-- Produk (SKU unik per toko, gambar, arsip), kategori, supplier.
+- Produk (SKU unik per toko, gambar, arsip, impor dari CSV), kategori, supplier.
 - Stok masuk/keluar dengan alasan, penjualan, pembelian (draft/selesai/batal), riwayat stok dengan pembatalan tercatat.
+- Scan barcode dengan scanner USB di form penjualan, pembelian, stok, dan opname (SKU diisi nomor barcode).
 - Stock opname: cocokkan stok aplikasi dengan hitung fisik, lalu sesuaikan stok.
-- Laporan persediaan, stok menipis, barang masuk/keluar, pergerakan stok, penjualan, dan pembelian, dengan ekspor CSV.
+- Laporan persediaan, stok menipis, barang masuk/keluar, pergerakan stok, penjualan, dan pembelian, dengan ekspor CSV dan cetak (atau simpan sebagai PDF).
+- Cetak nota penjualan untuk printer thermal 58/80 mm maupun kertas A4.
 - Pengguna toko, pengaturan toko (zona waktu, stok minimum bawaan, logo), log aktivitas.
+- Bisa dipasang di HP dan komputer seperti aplikasi (PWA; perlu HTTPS atau localhost).
 - Backup dan restore database dengan satu perintah.
 
 ## Teknologi
@@ -57,6 +60,10 @@ cd frontend && npm run lint && npm run build
 ```
 
 Test backend memakai database terpisah `smart_inventory_test` (lihat `backend/phpunit.xml`).
+
+## Email (lupa password)
+
+Bawaan `MAIL_MAILER=log`: email tidak dikirim, isinya (termasuk tautan atur ulang password) ditulis ke `backend/storage/logs/laravel.log`. Untuk mengirim sungguhan, isi `MAIL_MAILER=smtp` beserta `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, dan `MAIL_FROM_ADDRESS` dari penyedia email. Tautan di email mengarah ke `FRONTEND_URL/reset-password`, jadi `FRONTEND_URL` harus berisi alamat frontend yang dipakai.
 
 ## Backup dan restore
 
